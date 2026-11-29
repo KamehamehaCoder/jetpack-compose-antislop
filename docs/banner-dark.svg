@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="430" viewBox="0 0 1280 430" role="img" aria-label="Terracotta Ink editorial illustration">
+  <rect x="1" y="1" width="1278" height="428" rx="30" fill="#1a110f" stroke="#59413a" stroke-width="2"/>
+  <path d="M66 71H1213M66 357H1213" fill="none" stroke="#59413a" stroke-width="2"/>
+  <text x="69" y="50" fill="#ffb5a0" font-family="system-ui, sans-serif" font-weight="700" font-size="15" letter-spacing="3.5">ANDROID / MATERIAL 3 EXPRESSIVE</text>
+  <text x="65" y="176" fill="#f1dfda" font-family="Georgia, 'Times New Roman', serif" font-size="87" letter-spacing="-4">Better Jetpack</text>
+  <text x="63" y="273" fill="#ffb5a0" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="94" letter-spacing="-5">Compose UI.</text>
+  <text x="68" y="324" fill="#f1dfda" font-family="system-ui, sans-serif" font-size="22">Agent skill · Design kit · Static auditor</text>
+  <text x="69" y="393" fill="#ffb5a0" font-family="monospace" font-size="15" letter-spacing="1.4">JETPACK-COMPOSE-ANTISLOP</text>
+  <g transform="translate(768 89)">
+    <rect x="0" y="0" width="444" height="249" rx="28" fill="#30211e" stroke="#59413a" stroke-width="2"/>
+    <rect x="12" y="12" width="420" height="225" rx="16" fill="#271d1b" stroke="#59413a" stroke-width="2"/>
+    <path d="M40 31V217M402 31V217M32 124H412" stroke="#59413a" stroke-dasharray="3 6" fill="none"/>
+    <path d="M259.0,125.0 257.3,130.8 252.7,135.9 246.9,140.3 241.9,144.2 238.9,148.3 238.5,153.3 239.9,159.5 241.5,166.6 241.7,173.5 239.3,179.0 234.3,182.3 227.5,183.3 220.3,182.9 213.9,182.7 209.0,183.9 205.5,187.5 202.5,193.2 199.2,199.6 194.9,205.0 189.6,207.7 183.6,207.0 177.7,203.4 172.4,198.5 167.7,194.2 163.2,192.0 158.2,192.5 152.3,194.9 145.6,197.8 138.9,199.1 133.0,197.7 128.9,193.4 126.7,186.8 125.8,179.6 125.0,173.3 122.9,168.7 118.7,165.9 112.6,164.0 105.7,161.8 99.7,158.5 96.1,153.7 95.7,147.7 98.2,141.3 102.2,135.2 105.6,129.9 107.0,125.0 105.6,120.1 102.2,114.8 98.2,108.7 95.7,102.3 96.1,96.3 99.7,91.5 105.7,88.2 112.6,86.0 118.7,84.1 122.9,81.3 125.0,76.7 125.8,70.4 126.7,63.2 128.9,56.6 133.0,52.3 138.9,50.9 145.6,52.2 152.3,55.1 158.2,57.5 163.2,58.0 167.7,55.8 172.4,51.5 177.7,46.6 183.6,43.0 189.6,42.3 194.9,45.0 199.2,50.4 202.5,56.8 205.5,62.5 209.0,66.1 213.9,67.3 220.3,67.1 227.5,66.7 234.3,67.7 239.3,71.0 241.7,76.5 241.5,83.4 239.9,90.5 238.5,96.7 238.9,101.7 241.9,105.8 246.9,109.7 252.7,114.1 257.3,119.2Z" fill="#ffb5a0"/>
+    <path d="M175 101v48m-24-24h48" stroke="#271d1b" stroke-width="3" stroke-linecap="round"/>
+    <g transform="translate(326 124)">
+      <circle r="63" fill="#1a110f" stroke="#ffb5a0" stroke-width="2"/>
+      <path d="M-52 0a52 52 0 0 1 104 0z" fill="#ffb5a0"/>
+      <path d="M0 0h-52A52 52 0 0 0 0 52z" fill="#e7bdb0"/>
+      <path d="M0 0v52A52 52 0 0 0 52 0z" fill="#dcc78a"/>
+      <circle r="15" fill="#1a110f"/>
+      <path d="m-6 0 4 4 8-8" fill="none" stroke="#ffb5a0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>

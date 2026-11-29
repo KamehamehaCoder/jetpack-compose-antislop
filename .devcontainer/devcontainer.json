@@ -1,0 +1,17 @@
+{
+  "name": "Compose Studio preview",
+  "image": "mcr.microsoft.com/devcontainers/python:3.13-bookworm",
+  "forwardPorts": [4173],
+  "portsAttributes": {
+    "4173": {
+      "label": "Compose Studio",
+      "onAutoForward": "openBrowser",
+      "requireLocalPort": true
+    }
+  },
+  "postStartCommand": [
+    "bash",
+    "-lc",
+    "if ! curl -fs --max-time 2 http://127.0.0.1:4173/compose-studio.html >/dev/null; then nohup python3 -m http.server 4173 --bind 0.0.0.0 --directory docs >/tmp/compose-studio.log 2>&1 </dev/null & fi"
+  ]
+}

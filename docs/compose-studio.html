@@ -1,0 +1,1606 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore the Jetpack Compose Anti-Slop design kit through an interactive Material 3 Expressive web preview.">
+  <title>Compose Studio | Jetpack Compose Anti-Slop</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font: 100%/1.5 'Segoe UI', system-ui, sans-serif;
+      color: #f8eee5;
+      background: #1b1714;
+      --studio-line: #4b3a31;
+      --studio-muted: #c8b5a8;
+      --studio-accent: #f3aa8e;
+      --studio-active: #ffb5a0;
+      --studio-card: #261f1a;
+      --studio-border: #846859;
+      --serif: Georgia, 'Times New Roman', serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; }
+    a { color: inherit; text-underline-offset: .3em; }
+    button, select, input { font: inherit; }
+    button { cursor: pointer; }
+    button, select { color: inherit; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 2px solid var(--studio-accent); outline-offset: 4px; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+    .page { width: min(100% - 3rem, 78rem); margin-inline: auto; }
+    .masthead {
+      min-height: 4rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      border-bottom: 1px solid var(--studio-line);
+    }
+    .brand { display: flex; align-items: center; gap: .7rem; font-weight: 650; font-size: .875rem; }
+    .brand-mark { width: 1.25rem; height: 1.25rem; background: var(--studio-accent); border-radius: 52% 52% 24% 24%; }
+    .masthead a, .footer a { font-size: .875rem; color: var(--studio-muted); }
+    .intro { padding: clamp(1rem, 2vw, 1.7rem) 0 1.25rem; }
+    .intro h1 { font: 400 clamp(2.7rem, 4.65vw, 4.4rem)/.99 var(--serif); letter-spacing: -.075em; margin: 0; }
+    .intro h1 em { color: var(--studio-accent); font-weight: 400; }
+    .intro p { color: var(--studio-muted); margin: .72rem 0 0; max-width: 42rem; font-size: clamp(.9rem, 1.55vw, 1.06rem); }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(18rem, min(28vw, 23rem)); gap: 1.25rem; align-items: start; }
+    .stage, .panel, .code-panel { border: 1px solid var(--studio-line); border-radius: 1.35rem; overflow: hidden; }
+    .stage { background: #211b17; }
+    .stage-bar {
+      min-height: 4rem;
+      padding: .65rem 1rem .65rem 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .7rem;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--studio-line);
+    }
+    .stage-bar h2 { margin: 0; font-size: .92rem; font-weight: 650; }
+    .stage-meta { color: var(--studio-muted); margin: .12rem 0 0; font-size: .73rem; font-variant-numeric: tabular-nums; }
+    fieldset { min-width: 0; border: 0; margin: 0; padding: 0; }
+    legend, .field-label { font-size: .83rem; font-weight: 650; }
+    .segments { display: flex; flex-wrap: wrap; gap: .28rem; padding: .25rem; border: 1px solid var(--studio-line); border-radius: .85rem; }
+    .segments label { flex: 1; text-align: center; cursor: pointer; }
+    .segments span {
+      min-height: 2.7rem;
+      display: grid;
+      align-items: center;
+      justify-content: center;
+      border-radius: .6rem;
+      padding: .32rem .65rem;
+      color: var(--studio-muted);
+      white-space: nowrap;
+      font-size: .83rem;
+    }
+    .segments input:checked + span { color: #211b17; background: var(--studio-active); font-weight: 680; }
+    .segments input:focus-visible + span, .swatches input:focus-visible + span { outline: 2px solid #fff3e8; outline-offset: 3px; }
+    .canvas {
+      display: grid;
+      justify-items: center;
+      padding: clamp(.55rem, 3vw, 2rem);
+      background: radial-gradient(ellipse at 48% 18%, #f0ece5, #c5c2bc 110%);
+    }
+    .panel { background: var(--studio-card); padding: 1.15rem; }
+    .panel h2 { margin: 0 0 .95rem; font: 400 1.8rem/1.12 var(--serif); letter-spacing: -.045em; }
+    .fields { display: grid; gap: .8rem; }
+    .fields legend, .field-label { color: #f5e6d9; margin-bottom: .37rem; }
+    .fields .select-field { display: grid; }
+    .fields select { width: 100%; min-height: 2.75rem; padding: .48rem .75rem; background: #211b17; border: 1px solid var(--studio-border); border-radius: .7rem; }
+    .swatches { display: flex; justify-content: space-between; flex-wrap: wrap; margin: .05rem 0 .2rem; }
+    .swatches label { width: 3rem; height: 3rem; display: grid; place-items: center; cursor: pointer; }
+    .swatch {
+      display: block; width: 2.25rem; height: 2.25rem; border-radius: 50%;
+      background: conic-gradient(from -90deg, var(--swatch-a) 0 50%, var(--swatch-b) 50% 75%, var(--swatch-c) 75%);
+      position: relative; box-shadow: 0 0 0 1px #c9ab9866;
+    }
+    .swatches input:checked + .swatch { border: 3px solid var(--studio-card); box-shadow: 0 0 0 2px var(--studio-active); }
+    .swatches input:checked + .swatch::before {
+      content: ''; inset: 27%; position: absolute; border-radius: 50%; background: #faeadc;
+    }
+    .swatches input:checked + .swatch::after {
+      content: ''; position: absolute; width: 27%; height: 16%; top: 38%; left: 36%;
+      border: solid #36271d; border-width: 0 0 2px 2px; transform: rotate(-45deg);
+    }
+    .field-value { font-size: .82rem; color: var(--studio-muted); margin: 0; }
+    .range-label { display: flex; justify-content: space-between; gap: .5rem; }
+    .range-label output { color: var(--studio-active); font-variant-numeric: tabular-nums; }
+    .range-bounds { display: flex; justify-content: space-between; color: var(--studio-muted); font-size: .72rem; }
+    input[type='range'] { width: 100%; min-height: 2rem; margin: 0; accent-color: var(--studio-active); }
+    .app-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .stage-bar .app-picker span { min-height: 2.5rem; padding-inline: clamp(.45rem, 1vw, .8rem); }
+    .advanced { border-top: 1px solid var(--studio-line); padding-top: .55rem; color: var(--studio-muted); }
+    .advanced summary { width: fit-content; cursor: pointer; font-size: .84rem; padding-block: .38rem; }
+    .advanced .select-field { margin-top: .4rem; }
+    .preset-actions { display: flex; align-items: center; gap: .55rem 1rem; flex-wrap: wrap; margin-top: .15rem; }
+    .reset { color: var(--studio-muted); text-decoration: underline; background: none; border: 0; padding: 0 .15rem; min-height: 3rem; text-align: left; width: fit-content; }
+    .narrow-shortcut { display: none; }
+    .preview {
+      --paper: #fff8f6;
+      --ink: #1a110f;
+      --accent: #9c4228;
+      --on-accent: #ffffff;
+      --surface: color-mix(in oklab, var(--paper), var(--ink) 5%);
+      --accent-surface: color-mix(in oklab, var(--paper), var(--accent) 15%);
+      --line: color-mix(in oklab, var(--paper), var(--ink) 22%);
+      --muted: color-mix(in oklab, var(--ink), var(--paper) 24%);
+      --scale: 1;
+      --display: var(--serif);
+      --display-weight: 400;
+      --component-radius: 1.15rem;
+      color-scheme: light;
+      width: min(100%, 25.5rem);
+      min-width: 0;
+      color: var(--ink);
+      background: var(--paper);
+      border-radius: 1.65rem;
+      border: 1px solid color-mix(in oklab, var(--paper), var(--ink) 22%);
+      overflow: clip;
+      box-shadow: 0 14px 46px #0006;
+      container: preview / inline-size;
+    }
+    .preview[data-theme='dark'] { color-scheme: dark; }
+    .preview[data-width='expanded'] { width: 100%; }
+    .preview[data-shape='soft'] { --component-radius: 1.65rem; }
+    .preview[data-shape='arch'] { --component-radius: 1.45rem; }
+    .preview[data-type='GOOGLE_FLEX'] { --display: 'Segoe UI', system-ui, sans-serif; --display-weight: 560; }
+    .preview[data-type='NEO_GEOMETRIC'] { --display: 'Trebuchet MS', 'Segoe UI', sans-serif; --display-weight: 700; }
+    .preview :focus-visible { outline-color: var(--accent); }
+    .screen { background: var(--paper); min-width: 0; }
+    .device-status, .device-nav { display: none; }
+    .preview[data-width='device'] {
+      position: relative;
+      isolation: isolate;
+      width: min(100%, 23rem);
+      aspect-ratio: 1198 / 2531;
+      overflow: visible;
+      border: 0;
+      border-radius: 13.2% / 6.25%;
+      background: #08090b;
+      box-shadow: inset 0 0 0 1px #98989b, inset 0 0 0 3px #393b41, inset 0 0 0 5px #0e1015, 0 17px 30px #211c1840;
+    }
+    .preview[data-width='device']::before, .preview[data-width='device']::after {
+      content: ''; position: absolute; z-index: -1; right: -.12rem; width: .24rem; border-radius: .12rem;
+      background: linear-gradient(90deg, #83858b, #4a4b51);
+    }
+    .preview[data-width='device']::before { top: 27%; height: 7.5%; }
+    .preview[data-width='device']::after { top: 38.5%; height: 13%; }
+    .preview[data-width='device'] .screen {
+      display: grid;
+      position: absolute;
+      left: calc(5500% / 1198);
+      top: calc(5800% / 2531);
+      width: calc(108000% / 1198);
+      height: calc(242400% / 2531);
+      grid-template-rows: 7.1% minmax(0, 1fr) 2.5%;
+      border-radius: 8.0556% / 3.5891%;
+      overflow: hidden;
+    }
+    .preview[data-width='device'] .screen-scroll { overflow: auto; overscroll-behavior-y: contain; scrollbar-width: thin; }
+    .preview[data-width='device'] .device-status {
+      padding: 0 .95rem; display: flex; align-items: center; justify-content: space-between; position: relative;
+      font-size: .68rem; font-variant-numeric: tabular-nums; font-weight: 650;
+    }
+    .camera {
+      position: absolute; inset: 50% auto auto 50%; transform: translate(-50%,-50%);
+      width: 7%; aspect-ratio: 1; border-radius: 50%;
+      background: radial-gradient(circle at 46% 43%, #59669e 0, #242b44 14%, #0c0e17 34%, #181a21 42%, #080a10 59%);
+      box-shadow: 0 0 0 1px #565962;
+    }
+    .battery { width: .82rem; height: .4rem; border: 1px solid currentColor; border-radius: .1rem; padding: 1px; }
+    .battery::after { content: ''; display: block; width: 70%; height: 100%; border-radius: 1px; background: currentColor; }
+    .preview[data-width='device'] .device-nav { display: grid; place-items: center; }
+    .device-nav::before { content: ''; width: 33%; height: .2rem; border-radius: 2rem; background: var(--ink); opacity: .82; }
+    .scene {
+      --accent-tint: color-mix(in oklab, var(--paper), var(--accent) 23%);
+      padding: .23rem .92rem .94rem;
+      overflow-wrap: anywhere;
+    }
+    .scene * { min-inline-size: 0; }
+    .scene-header, .scene-labels, .track-copy, .up-next {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .27rem .65rem;
+    }
+    .scene-header { min-height: 3rem; margin-bottom: .55rem; }
+    .scene-header h2 { margin: 0; font-size: calc(var(--scale) * 1rem); font-weight: 750; letter-spacing: -.035em; }
+    .scene p { margin: 0; }
+    .eyebrow { color: var(--muted); font-size: calc(var(--scale) * .65rem); font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+    .summary { color: var(--muted); font-size: calc(var(--scale) * .8rem); }
+    .scene-button {
+      min-block-size: 3rem;
+      border: 0;
+      border-radius: 2rem;
+      padding: .45em .95em;
+      color: var(--ink);
+      background: var(--accent-surface);
+      font-size: calc(var(--scale) * .78rem);
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .scene-button:hover { box-shadow: inset 0 0 0 1px var(--accent); }
+    .scene-button.primary, .scene-button[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); }
+    .display-title {
+      margin: 0;
+      font: var(--display-weight) calc(var(--scale) * 2.46rem)/.99 var(--display);
+      letter-spacing: -.066em;
+      overflow-wrap: anywhere;
+    }
+    .numeric { font-variant-numeric: tabular-nums; }
+    .brand-echo, .notebook-mark { display: inline-flex; align-items: center; gap: .46rem; }
+    .brand-echo::before {
+      content: '';
+      width: .97rem; height: .81rem; flex: none; background: var(--accent);
+      clip-path: polygon(0 34%, 21% 34%, 21% 80%, 39% 80%, 39% 0, 61% 0, 61% 100%, 79% 100%, 79% 29%, 100% 29%, 100% 65%, 0 65%);
+    }
+    .album-cover {
+      --cover-paper: #d6c2f0;
+      --cover-layer: #b993dc;
+      --cover-highlight: #ffe2c2;
+      --cover-shadow: #6d45a2;
+      width: min(100%, 26rem);
+      overflow: hidden;
+      border-radius: 1.65rem 1.65rem calc(var(--component-radius) * 2.25) .65rem;
+      background: color-mix(in oklab, var(--cover-paper), var(--accent) 19%);
+    }
+    .album-cover[data-track='2'] { --cover-paper: #ecc9a8; --cover-layer: #dd916c; --cover-highlight: #ffedb1; --cover-shadow: #9f3e61; }
+    .album-cover[data-track='3'] { --cover-paper: #bfd5b2; --cover-layer: #91b59c; --cover-highlight: #f4ebaa; --cover-shadow: #347366; }
+    .preview[data-shape='arch'] .album-cover { border-radius: 45% 45% .65rem .65rem / 55% 55% .65rem .65rem; }
+    .preview[data-shape='soft'] .album-cover { border-radius: calc(var(--component-radius) * 1.55); }
+    .cover-art { display: block; width: 100%; height: auto; }
+    .cover-band { fill: var(--cover-layer); }
+    .cover-grooves { stroke: color-mix(in oklab, var(--cover-shadow), transparent 60%); stroke-width: .9; }
+    .cover-stop-a { stop-color: var(--cover-highlight); }
+    .cover-stop-b { stop-color: var(--cover-shadow); }
+    .disc-orbit { fill: none; stroke: var(--cover-shadow); stroke-opacity: .35; stroke-dasharray: 1 5; stroke-linecap: round; }
+    .sound-disc { d: var(--resting-disc); }
+    .music[data-playing='true'] .sound-disc { d: var(--playing-disc); }
+    .disc-groove { fill: none; stroke: #20122d; stroke-width: .75; opacity: .32; }
+    .disc-label { fill: #f9e7d9; }
+    .disc-hole { fill: #231b30; }
+    .track-copy { margin: .73rem 0 .44rem; align-items: flex-end; }
+    .track-copy .summary { margin-top: .25rem; }
+    .favorite-button {
+      display: grid; place-items: center; flex: none; width: 3rem; height: 3rem;
+      background: var(--accent-surface); color: var(--accent); border: 0; border-radius: 50%;
+    }
+    .favorite-button svg { width: 1.32rem; height: 1.32rem; fill: none; stroke: currentColor; stroke-width: 1.6; }
+    .favorite-button[aria-pressed='true'] { border-radius: .74rem; background: var(--accent-tint); }
+    .favorite-button[aria-pressed='true'] svg { fill: currentColor; }
+    .scrubber { height: 2.65rem; position: relative; display: grid; align-items: center; }
+    .wave { display: flex; align-items: center; gap: 2px; height: 2.15rem; padding-inline: 2px; }
+    .wave span { flex: 1; height: var(--amplitude); border-radius: 999px; background: var(--accent-tint); }
+    .wave span.is-played { background: var(--accent); }
+    .scrubber input { position: absolute; inset: 0; height: 100%; cursor: pointer; background: transparent; appearance: none; }
+    .scrubber input::-webkit-slider-thumb { appearance: none; width: .4rem; height: 2.13rem; border: 0; border-radius: 1rem; background: var(--accent); }
+    .scrubber input::-moz-range-thumb { width: .4rem; height: 2.13rem; border: 0; border-radius: 1rem; background: var(--accent); }
+    .track-time { font-size: calc(var(--scale) * .69rem); color: var(--muted); }
+    .time-toggle { font: inherit; font-variant-numeric: tabular-nums; color: inherit; background: transparent; border: 0; border-radius: .38rem; min-width: 3rem; min-height: 2.1rem; text-align: right; padding-inline: .12rem; }
+    .transport, .playback-options {
+      display: grid; grid-template-columns: minmax(2.8rem, 1fr) minmax(4rem, 1.32fr) minmax(2.8rem, 1fr); gap: .21rem;
+    }
+    .transport { margin-top: .27rem; }
+    .playback-options { margin-top: .3rem; }
+    .transport-button, .player-icon {
+      display: grid; place-items: center; padding: 0; border: 0;
+      border-radius: .9rem; color: var(--ink); background: var(--accent-surface);
+    }
+    .transport > :first-child, .playback-options > :first-child { border-radius: 1.65rem .72rem .72rem 1.65rem; }
+    .transport > :last-child, .playback-options > :last-child { border-radius: .72rem 1.65rem 1.65rem .72rem; }
+    .transport-button { min-height: 4.3rem; }
+    .transport-button:hover:not(:disabled), .player-icon:hover { box-shadow: inset 0 0 0 1px var(--accent); }
+    .transport-button:disabled { opacity: .42; cursor: default; }
+    .transport-button.skip::before {
+      content: ''; width: 1rem; height: 1rem; background: currentColor;
+      clip-path: polygon(0 0, 68% 45%, 68% 0, 100% 0, 100% 100%, 68% 100%, 68% 55%, 0 100%);
+    }
+    .transport-button.previous::before { transform: rotate(180deg); }
+    .play-toggle, .playback-options > :nth-child(2) { border-radius: 999px; }
+    .play-toggle { background: var(--accent); color: var(--on-accent); z-index: 1; }
+    .play-toggle[data-playing='true'], .playback-options > [data-mode]:not([data-mode='off']) { border-radius: .9rem; }
+    .play-toggle::before { content: ''; width: 0; height: 0; margin-left: .14rem; border-block: .61rem solid transparent; border-left: .94rem solid currentColor; }
+    .play-toggle[data-playing='true']::before { width: 1rem; height: 1.22rem; margin: 0; border: 0; border-inline: .28rem solid currentColor; }
+    .player-icon { min-height: 3rem; }
+    .player-icon svg { width: 1.35rem; height: 1.35rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .player-icon[aria-pressed='true'], .player-icon[aria-expanded='true'], .player-icon[data-mode]:not([data-mode='off']) {
+      background: var(--accent-tint); color: var(--ink);
+    }
+    .player-icon .repeat-one, .player-icon .volume-silent { display: none; }
+    .player-icon[data-mode='one'] .repeat-one, .player-icon[data-level='off'] .volume-silent { display: inline; }
+    .player-icon[data-level='off'] .volume-wave, .player-icon[data-level='low'] .volume-wave-outer { display: none; }
+    .player-volume {
+      display: grid; grid-template-columns: 3rem minmax(0, 1fr) max-content; align-items: center;
+      gap: .45rem; padding: .22rem .55rem .22rem .24rem; margin-top: .18rem;
+      border-radius: var(--component-radius); background: var(--surface);
+    }
+    .player-volume input { width: 100%; min-width: 0; accent-color: var(--accent); }
+    .player-volume output { min-width: 4ch; text-align: end; color: var(--muted); font-size: calc(var(--scale) * .75rem); white-space: nowrap; }
+    .up-next {
+      width: 100%; margin-top: .58rem; padding: .52rem .68rem; min-height: 3rem; border: 0;
+      border-radius: .7rem .7rem 1.05rem 1.05rem; color: var(--ink); background: var(--surface); text-align: start;
+    }
+    .up-next .eyebrow, .up-next strong { display: block; }
+    .up-next strong { font-size: calc(var(--scale) * .81rem); }
+    .up-next:hover { box-shadow: inset 0 0 0 1px var(--accent); }
+    .queue-count { padding: .35em .55em; border-radius: 2rem; background: var(--accent-surface); color: var(--ink); font-size: calc(var(--scale) * .68rem); }
+    .queue-views { display: flex; gap: .23rem; flex-wrap: wrap; margin: .75rem 0 .55rem; }
+    .queue-views button { flex: 1 1 3.9rem; padding-inline: .4rem; }
+    .queue { display: grid; gap: .32rem; margin-top: .45rem; }
+    .queue-row { display: flex; flex-wrap: wrap; align-items: center; gap: .22rem; }
+    .queue .queue-track { flex: 1 1 6rem; text-align: left; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .38rem; }
+    .queue button[aria-current='true'] { background: var(--accent); color: var(--on-accent); }
+    .queue .queue-action { border-radius: .65rem; padding-inline: .52rem; }
+    .queue .queue-action:disabled { opacity: .4; cursor: default; }
+    .queue-status:empty { display: none; }
+    .file-button { display: inline-grid; align-items: center; position: relative; overflow: hidden; cursor: pointer; }
+    .file-button input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+    .file-button:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .notebook-mark::before { content: ''; width: .7rem; height: .82rem; border: solid var(--accent); border-width: 0 0 2px 2px; border-radius: 0 0 0 .22rem; background: var(--accent-tint); }
+    .notebook-page {
+      border-radius: calc(var(--component-radius) * 1.45) .48rem calc(var(--component-radius) * 1.1) .48rem;
+      padding: 1.06rem .85rem .75rem;
+      background: color-mix(in oklab, var(--paper), var(--accent) 9%);
+      border-inline-start: .28rem solid var(--accent-tint);
+    }
+    .notebook .note-title, .notebook textarea {
+      width: 100%; min-width: 0; display: block; color: var(--ink); background: transparent;
+      border: 1px solid transparent; border-radius: .32rem;
+    }
+    .note-title {
+      padding: .32rem .19rem;
+      font: var(--display-weight) calc(var(--scale) * 1.85rem)/1.2 var(--display);
+      letter-spacing: -.047em;
+    }
+    .notebook textarea { padding: .42rem .19rem; min-height: 7.9rem; resize: vertical; font: calc(var(--scale) * .9rem)/1.64 'Segoe UI', system-ui, sans-serif; }
+    .note-title::placeholder, .notebook textarea::placeholder, .notebook input[type='search']::placeholder { color: var(--muted); opacity: 1; }
+    .note-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .15rem .55rem; margin-top: .25rem; }
+    .note-action { min-height: 2.75rem; padding: .24em .12em; border: 0; background: none; color: var(--accent); font-size: calc(var(--scale) * .74rem); font-weight: 670; }
+    .note-shelf { margin-top: 1rem; }
+    .note-shelf h3 { margin: 0; font: var(--display-weight) calc(var(--scale) * 1.5rem)/1.13 var(--display); letter-spacing: -.04em; }
+    .notebook input[type='search'] { width: 100%; margin-top: .55rem; min-height: 2.8rem; padding: .4rem .64rem; border: 1px solid var(--line); border-radius: .6rem; color: var(--ink); background: var(--paper); font: inherit; font-size: calc(var(--scale) * .79rem); }
+    .note-list { display: grid; gap: .24rem; margin-top: .54rem; }
+    .note-list button {
+      display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .2rem .6rem; 
+      text-align: left; border-radius: .48rem; background: var(--surface);
+    }
+    .note-list button:first-child { border-start-start-radius: 1.15rem; border-start-end-radius: 1.15rem; }
+    .note-list button:last-child { border-end-start-radius: 1.15rem; border-end-end-radius: 1.15rem; }
+    .note-list button[aria-current='true'] { background: var(--accent-surface); box-shadow: inset 0 0 0 1px var(--accent); }
+    .note-list button small { color: var(--muted); font-size: calc(var(--scale) * .69rem); }
+    #note-empty { padding: .6rem 0; }
+    .recipe-picker select { max-width: 100%; min-height: 2.8rem; border: 1px solid var(--line); border-radius: .65rem; padding: .3rem .55rem; background: var(--paper); color: var(--ink); font-size: calc(var(--scale) * .78rem); }
+    .recipe-hero {
+      display: grid; gap: .96rem;
+      padding: 1.02rem .86rem .9rem;
+      border-radius: calc(var(--component-radius) * 1.53) calc(var(--component-radius) * 1.53) .6rem calc(var(--component-radius) * 1.53);
+      background: var(--accent); color: var(--on-accent);
+    }
+    .recipe-hero .eyebrow { color: inherit; }
+    .recipe-hero .display-title { margin-top: .3rem; }
+    .servings { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem .6rem; }
+    .portion-stepper { display: flex; align-items: center; gap: .2rem; flex-wrap: wrap; }
+    .portion-stepper button, .portion-stepper output {
+      display: grid; place-items: center; min-width: 2.8rem; min-height: 2.8rem;
+      border: 0; background: var(--paper); color: var(--ink); font-weight: 730;
+    }
+    .portion-stepper button:first-child { border-radius: 1rem .33rem .33rem 1rem; }
+    .portion-stepper button:last-child { border-radius: .33rem 1rem 1rem .33rem; }
+    .portion-stepper output { width: auto; min-width: 2.6rem; padding-inline: .2rem; border-radius: .33rem; font-size: calc(var(--scale) * .95rem); }
+    .portion-stepper button:focus-visible { outline-color: var(--on-accent); }
+    .recipe-views { margin-top: .85rem; }
+    .connected { display: flex; flex-wrap: wrap; gap: .19rem; }
+    .connected label { flex: 1 1 5.75rem; cursor: pointer; }
+    .connected span { display: grid; place-items: center; text-align: center; border-radius: .48rem; padding-inline: .35rem; }
+    .connected label:first-of-type span { border-start-start-radius: 1.4rem; border-end-start-radius: 1.4rem; }
+    .connected label:last-of-type span { border-start-end-radius: 1.4rem; border-end-end-radius: 1.4rem; }
+    .connected input:checked + span { background: var(--accent-tint); color: var(--ink); border-radius: 1.45rem; box-shadow: inset 0 0 0 1px var(--accent); }
+    .scene input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .checklist-heading { margin-top: .6rem; }
+    .checklist-reset { min-height: 2.75rem; border: 0; background: none; color: var(--accent); padding: .24em .15em; font-size: calc(var(--scale) * .74rem); font-weight: 670; }
+    .checklist-reset:disabled, .portion-stepper button:disabled { opacity: .47; cursor: default; }
+    .recipe-checklist { display: grid; }
+    .recipe-check {
+      display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: .52rem;
+      border-bottom: 1px solid var(--line); min-height: 3rem; padding: .55rem .1rem;
+      font-size: calc(var(--scale) * .8rem); cursor: pointer;
+    }
+    .recipe-check input { width: 1.18rem; height: 1.18rem; margin: .13rem 0 0; accent-color: var(--accent); }
+    .recipe-check span { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .16rem .45rem; }
+    .recipe-check input:checked + span { color: var(--muted); }
+    .recipe-check input:checked + span b { text-decoration: line-through; }
+    .cook-timer {
+      display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .45rem .65rem;
+      margin-top: .78rem; padding: .65rem; border-radius: var(--component-radius); background: var(--surface);
+    }
+    .cook-timer strong { font-size: calc(var(--scale) * 1.55rem); line-height: 1.13; }
+    .timer-actions { display: flex; flex-wrap: wrap; gap: .25rem; }
+    #timer-toggle[aria-pressed='true'] { border-radius: .7rem; }
+    @container preview (min-width: 29rem) {
+      .scene { max-inline-size: 34rem; margin-inline: auto; }
+      .album-cover { width: min(80%, 26rem); margin-inline: auto; }
+    }
+    .preview[data-motion='on'] .sound-disc { transition: d 425ms cubic-bezier(.24,.9,.3,1); }
+    .preview[data-motion='on'] .play-toggle { transition: border-radius 360ms cubic-bezier(.25,.88,.26,1.1), scale 130ms ease-out; }
+    .preview[data-motion='on'] .favorite-button { transition: border-radius 240ms cubic-bezier(.24,.9,.3,1), background-color 180ms ease-out; }
+    .preview[data-motion='on'] .player-icon { transition: border-radius 230ms cubic-bezier(.24,.9,.3,1), background-color 160ms ease-out, color 160ms ease-out; }
+    .preview[data-motion='on'] .transport-button:active { scale: .96; }
+    .preview[data-motion='on'] .connected span { transition: border-radius 230ms cubic-bezier(.2,.8,.2,1); }
+    .preview[data-motion='on'] #timer-toggle { transition: border-radius 260ms cubic-bezier(.24,.9,.3,1); }
+    .status-card h3 { font: var(--display-weight) calc(var(--scale) * 1.65rem)/1.1 var(--display); }
+    .status-card { padding: clamp(1rem, 5vw, 2.2rem) .75rem; text-align: center; }
+    .status-card h3 { margin: .7em 0 .3em; }
+    .status-card p { margin: .28em 0 1.15em; }
+    .status-mark { width: 3.3rem; height: 3.3rem; display: block; background: var(--accent-surface); margin-inline: auto; border-radius: 52% 52% 18% 18%; }
+    dialog {
+      inset: auto 0 0;
+      margin: auto auto 1rem;
+      width: min(100% - 1.2rem, 29rem);
+      max-height: calc(100% - 2rem);
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 1.5rem;
+      background: var(--paper);
+      color: var(--ink);
+      padding: 1.35rem;
+      box-shadow: 0 15px 65px #0005;
+    }
+    dialog::backdrop { background: #1b1110a8; }
+    dialog.anchored { position: fixed; inset: auto auto var(--sheet-bottom) var(--sheet-left); margin: 0; width: var(--sheet-width); max-height: var(--sheet-height); }
+    dialog h3 { margin: 0 0 .28em; font: var(--display-weight) calc(var(--scale) * 1.6rem)/1.1 var(--display); }
+    dialog p { margin: 0 0 .7em; }
+    .sheet-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .55rem; margin-top: .9rem; }
+    .code-panel { background: var(--studio-card); margin: 1.25rem 0 0; padding: 1.15rem; }
+    .code-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6rem; }
+    .code-bar h2 { margin: 0; font: 400 1.65rem/1.15 var(--serif); letter-spacing: -.045em; }
+    .copy { min-height: 3rem; border-radius: .7rem; padding: .35rem .75rem; border: 1px solid transparent; background: var(--studio-active); color: #211b17; font-weight: 650; }
+    .copy:hover { filter: brightness(1.1); }
+    .code-panel textarea { margin-top: .9rem; display: block; width: 100%; resize: vertical; min-height: 9.5rem; background: #1b1714; color: #ffcaad; padding: .8rem; border: 1px solid var(--studio-line); border-radius: .7rem; font: .83rem/1.55 Consolas, monospace; white-space: pre; }
+    .copy-note { margin: .42rem 0 0; min-height: 1.5em; font-size: .82rem; color: var(--studio-muted); }
+    .footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; color: var(--studio-muted); padding: 1.25rem 0 1.6rem; font-size: .84rem; }
+    @media (max-width: 51rem) {
+      .workspace { grid-template-columns: minmax(0, 1fr); }
+      .narrow-shortcut { display: inline-flex; align-items: center; min-height: 3rem; font-size: .83rem; color: var(--studio-muted); }
+      .preview[data-width='device'] { width: min(100%, 24rem); aspect-ratio: auto; border-radius: 1.45rem; box-shadow: 0 10px 34px #29252128; }
+      .preview[data-width='device'] .screen { display: block; position: static; width: auto; height: auto; border-radius: inherit; }
+      .preview[data-width='device'] .screen-scroll { overflow: visible; }
+      .preview[data-width='device'] .device-status, .preview[data-width='device'] .device-nav,
+      .preview[data-width='device']::before, .preview[data-width='device']::after { display: none; }
+    }
+    @media (max-width: 28rem) { .page { width: calc(100% - 1rem); } .stage-bar { padding: .6rem; } .brand { font-size: .76rem; } }
+    @media (prefers-reduced-motion: no-preference) {
+      .preview { transition: background-color 170ms ease; }
+      dialog[open] { animation: slide-in 180ms ease-out; }
+      @keyframes slide-in { from { transform: translateY(.8rem); opacity: 0; } }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Jetpack Compose Anti-Slop</div>
+      <a href="#controls-title">Preview controls</a>
+    </header>
+    <main>
+      <section class="intro" aria-labelledby="studio-title">
+        <h1 id="studio-title">Compose <em>Studio</em></h1>
+        <p>Play music, write a note, or scale a recipe. Tune the Material 3 Expressive theme as you go.</p>
+      </section>
+      <p class="sr-only" id="controls-help">Changes update the web preview on this page.</p>
+      <form class="workspace" id="studio" aria-describedby="controls-help">
+        <section class="stage" aria-labelledby="preview-title">
+          <div class="stage-bar">
+            <div><h2 id="preview-title" tabindex="-1">Device preview</h2><p class="stage-meta" id="device-label">Pixel 9 display proportions · 1080 × 2424</p></div>
+            <fieldset class="segments app-picker">
+              <legend class="sr-only">App design</legend>
+              <label><input class="sr-only" type="radio" name="app" value="vesper" checked><span>Vesper</span></label>
+              <label><input class="sr-only" type="radio" name="app" value="daybook"><span>Daybook</span></label>
+              <label><input class="sr-only" type="radio" name="app" value="mise"><span>Mise</span></label>
+            </fieldset>
+          </div>
+          <div class="canvas">
+            <section class="preview" id="preview" aria-label="Vesper app preview" data-theme="dark" data-width="device" data-type="NEO_GEOMETRIC">
+              <div class="screen" id="device-screen">
+                <div class="device-status" aria-hidden="true"><span>9:41</span><span class="camera"></span><span class="battery"></span></div>
+                <div id="screen-scroll" class="screen-scroll" role="region" aria-label="App screen">
+                  <section class="scene music" data-app="vesper" aria-labelledby="vesper-title" data-playing="false">
+                    <header class="scene-header">
+                      <h2 id="vesper-title" class="brand-echo">Vesper</h2>
+                      <button class="scene-button" id="open-queue" type="button" aria-haspopup="dialog">Library</button>
+                    </header>
+                    <div class="album-cover" id="album-cover" data-track="1" aria-hidden="true">
+                      <svg class="cover-art" viewBox="0 0 320 205" focusable="false">
+                        <defs>
+                          <linearGradient id="paper-shift" x2="1" y2="1">
+                            <stop class="cover-stop-a"></stop><stop class="cover-stop-b" offset="1"></stop>
+                          </linearGradient>
+                          <filter id="disc-shadow" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="4" dy="8" stdDeviation="8" flood-color="#151022" flood-opacity=".33"></feDropShadow></filter>
+                        </defs>
+                        <path class="cover-band" d="M-22 160 C40 102 83 142 124 174 S225 226 346 76 L346 228 H-22 Z"></path>
+                        <g class="cover-grooves" fill="none">
+                          <path d="M-22 133 C43 72 85 114 129 147 S231 193 346 47"></path>
+                          <path d="M-22 124 C43 63 86 105 131 137 S231 183 346 38"></path>
+                          <path d="M-22 115 C43 54 86 96 132 127 S231 173 346 29"></path>
+                        </g>
+                        <g class="disc-center" transform="translate(160 103)">
+                          <circle class="disc-orbit" r="78"></circle>
+                          <path id="sound-disc" class="sound-disc" fill="url(#paper-shift)" filter="url(#disc-shadow)" d="M0 -63 A63 63 0 1 1 0 63 A63 63 0 1 1 0 -63Z"></path>
+                          <circle class="disc-groove" r="48"></circle><circle class="disc-groove" r="37"></circle><circle class="disc-groove" r="26"></circle>
+                          <circle class="disc-label" r="15"></circle>
+                          <circle class="disc-hole" r="3"></circle>
+                        </g>
+                      </svg>
+                    </div>
+                    <div class="track-copy" id="track-copy">
+                      <div>
+                        <h3 class="display-title" id="track-title" aria-live="polite">Blue Hour</h3>
+                        <p class="summary" id="track-artist">The Quiet Forms</p>
+                      </div>
+                      <button class="favorite-button" id="favorite-track" type="button" aria-label="Favorite track" aria-pressed="false" title="Favorite track">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s-8.1-5-8.1-11a4.5 4.5 0 0 1 8.1-2.7 4.5 4.5 0 0 1 8.1 2.7C20.1 16 12 21 12 21Z"></path></svg>
+                      </button>
+                    </div>
+                    <audio id="studio-track" preload="metadata"></audio>
+                    <div class="scrubber">
+                      <div class="wave" id="waveform" aria-hidden="true"></div>
+                      <label for="seek" class="sr-only">Playback position</label>
+                      <input id="seek" type="range" min="0" max="18" step="0.1" value="0">
+                    </div>
+                    <div class="scene-labels track-time numeric"><span id="track-time" aria-hidden="true">0:00</span><button type="button" id="track-length" class="time-toggle" aria-label="Show time remaining">0:18</button></div>
+                    <div class="transport" role="group" aria-label="Playback controls">
+                      <button type="button" class="transport-button skip previous" id="previous-track" aria-label="Previous track"></button>
+                      <button type="button" class="transport-button play-toggle" id="play-track" aria-label="Play audio" data-playing="false"></button>
+                      <button type="button" class="transport-button skip" id="next-track" aria-label="Next track"></button>
+                    </div>
+                    <p class="summary" id="track-status" role="status" hidden></p>
+                    <div class="playback-options" role="group" aria-label="Playback options">
+                      <button class="player-icon" id="shuffle-tracks" type="button" aria-label="Shuffle" aria-pressed="false" title="Shuffle">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 6h2.3c3.8 0 5.3 5 7.7 8.5a5.6 5.6 0 0 0 4.8 3.5H21m-3-3 3 3-3 3M3.5 18h2.3c1.8 0 3.1-1.2 4.2-3m4-6c1.1-1.8 2.4-3 4.2-3H21m-3-3 3 3-3 3"/></svg>
+                      </button>
+                      <button class="player-icon" id="repeat-track" type="button" aria-label="Repeat off. Change repeat mode" data-mode="off" title="Repeat off">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                          <path d="M4 11V9a4 4 0 0 1 4-4h12m-3-3 3 3-3 3M20 13v2a4 4 0 0 1-4 4H4m3-3-3 3 3 3"/>
+                          <path class="repeat-one" d="m10.5 10.3 1.6-1.1v5.5"/>
+                        </svg>
+                      </button>
+                      <button class="player-icon" id="open-volume" type="button" aria-label="Volume" aria-expanded="false" aria-controls="player-volume" data-level="high" title="Volume">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                          <path d="M4 9h3.8l4.7-3.6v13.2L7.8 15H4z"/>
+                          <path class="volume-wave" d="M16 9a4.4 4.4 0 0 1 0 6"/>
+                          <path class="volume-wave volume-wave-outer" d="M19 6.7a7.6 7.6 0 0 1 0 10.6"/>
+                          <path class="volume-silent" d="m16 10 4 4m0-4-4 4"/>
+                        </svg>
+                      </button>
+                    </div>
+                    <div class="player-volume" id="player-volume" hidden>
+                      <button type="button" class="player-icon" id="mute-player" aria-label="Mute" aria-pressed="false" data-level="high" title="Mute">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                          <path d="M4 9h3.8l4.7-3.6v13.2L7.8 15H4z"/>
+                          <path class="volume-wave" d="M16 9a4.4 4.4 0 0 1 0 6"/>
+                          <path class="volume-wave volume-wave-outer" d="M19 6.7a7.6 7.6 0 0 1 0 10.6"/>
+                          <path class="volume-silent" d="m16 10 4 4m0-4-4 4"/>
+                        </svg>
+                      </button>
+                      <label for="volume-slider" class="sr-only">Volume level</label>
+                      <input type="range" id="volume-slider" min="0" max="100" step="5" value="75">
+                      <output id="volume-value" for="volume-slider" class="numeric" aria-hidden="true">75%</output>
+                    </div>
+                    <button type="button" class="up-next" id="open-up-next" aria-haspopup="dialog"><span><span class="eyebrow">Up next</span><strong id="next-track-title">Soft Signal</strong></span><span id="queue-count" class="queue-count numeric">2 tracks</span></button>
+                  </section>
+                  <section class="scene notebook" data-app="daybook" aria-labelledby="daybook-title" hidden>
+                    <header class="scene-header">
+                      <h2 id="daybook-title" class="notebook-mark">Daybook</h2>
+                      <button class="scene-button primary" id="new-note" type="button">New note</button>
+                    </header>
+                    <div class="notebook-page">
+                      <p class="eyebrow" id="note-date"></p>
+                      <label class="sr-only" for="note-title">Note title</label>
+                      <input id="note-title" class="note-title" maxlength="100" placeholder="Untitled note">
+                      <label class="sr-only" for="note-paper">Note text</label>
+                      <textarea id="note-paper" rows="5" maxlength="10000" placeholder="Write something to keep"></textarea>
+                      <div class="note-actions">
+                        <p class="note-status summary" id="note-status" role="status"></p>
+                        <button class="note-action" id="undo-note" type="button" hidden>Undo delete</button>
+                        <button class="note-action" id="delete-note" type="button">Delete note</button>
+                      </div>
+                    </div>
+                    <section class="note-shelf" aria-labelledby="notes-title">
+                      <div class="scene-labels"><h3 id="notes-title">Notes</h3><span class="eyebrow" id="note-count"></span></div>
+                      <label class="sr-only" for="note-search">Search notes</label>
+                      <input id="note-search" type="search" placeholder="Search notes">
+                      <div class="note-list" id="note-list"></div>
+                      <p class="summary" id="note-empty" hidden>No matching notes.</p>
+                    </section>
+                  </section>
+                  <section class="scene kitchen" data-app="mise" aria-labelledby="mise-title" hidden>
+                    <header class="scene-header">
+                      <h2 id="mise-title">Mise</h2>
+                      <label class="recipe-picker"><span class="sr-only">Recipe</span><select id="recipe-picker"><option value="orzo">Lemon orzo</option><option value="noodles">Sesame noodles</option></select></label>
+                    </header>
+                    <div class="recipe-hero">
+                      <div><p class="eyebrow" id="recipe-time">25 min</p><h3 class="display-title" id="recipe-title">Lemon orzo</h3></div>
+                      <div class="servings">
+                        <span class="eyebrow">Serves</span>
+                        <div class="portion-stepper" role="group" aria-label="Change servings">
+                          <button type="button" id="less-servings" aria-label="Fewer servings">−</button>
+                          <output id="serving-count" aria-label="Servings" class="numeric">2</output>
+                          <button type="button" id="more-servings" aria-label="More servings">+</button>
+                        </div>
+                      </div>
+                    </div>
+                    <fieldset class="connected recipe-views">
+                      <legend class="sr-only">Recipe view</legend>
+                      <label><input type="radio" class="sr-only" name="recipe-view" value="ingredients" checked><span class="scene-button">Ingredients</span></label>
+                      <label><input type="radio" class="sr-only" name="recipe-view" value="method"><span class="scene-button">Method</span></label>
+                    </fieldset>
+                    <div class="checklist-heading scene-labels">
+                      <p class="eyebrow" id="recipe-progress" role="status"></p>
+                      <button type="button" id="clear-checks" class="checklist-reset">Clear checks</button>
+                    </div>
+                    <div class="recipe-checklist" id="recipe-checklist"></div>
+                    <div class="cook-timer" id="cook-timer" hidden>
+                      <div><p class="eyebrow" id="timer-label">Simmer timer</p><strong class="numeric" id="timer-time" role="timer">12:00</strong></div>
+                      <div class="timer-actions">
+                        <button class="scene-button primary" type="button" id="timer-toggle">Start</button>
+                        <button class="scene-button" type="button" id="timer-reset">Reset</button>
+                      </div>
+                      <p class="sr-only" id="timer-status" role="status"></p>
+                    </div>
+                  </section>
+                  <div class="app-body">
+                    <div class="status-card" id="other-state" hidden>
+                      <span class="status-mark" aria-hidden="true"></span>
+                      <h3 id="state-title"></h3>
+                      <p class="summary" id="state-description"></p>
+                      <button class="scene-button primary" id="return-to-content" type="button">Show content</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="device-nav" aria-hidden="true"></div>
+              </div>
+              <dialog id="queue-sheet" aria-labelledby="queue-title">
+                <h3 id="queue-title">Library</h3>
+                <div class="queue-views" role="group" aria-label="Music collection">
+                  <button type="button" class="scene-button" data-queue-view="library" aria-pressed="true">Tracks</button>
+                  <button type="button" class="scene-button" data-queue-view="favorites" aria-pressed="false">Favorites</button>
+                  <button type="button" class="scene-button" data-queue-view="next" aria-pressed="false">Up next</button>
+                </div>
+                <label class="scene-button file-button" id="audio-picker"><input id="audio-files" type="file" accept="audio/*,.m4a,.flac,.ogg,.opus,.wav,.mp3" multiple><span>Add audio files</span></label>
+                <p class="queue-status summary" id="queue-status" role="status"></p>
+                <div class="queue" id="queue-list"></div>
+                <div class="sheet-actions"><button class="scene-button" data-close-sheet type="button" autofocus>Done</button></div>
+              </dialog>
+            </section>
+          </div>
+        </section>
+        <aside class="panel" aria-labelledby="controls-title">
+          <h2 id="controls-title" tabindex="-1">Tune the kit</h2>
+          <div class="fields">
+            <fieldset>
+              <legend>Layout</legend>
+              <div class="segments">
+                <label><input class="sr-only" type="radio" name="width" value="device" checked><span>Pixel 9</span></label>
+                <label><input class="sr-only" type="radio" name="width" value="expanded"><span>Canvas</span></label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Palette</legend>
+              <div class="swatches" id="swatches"></div>
+              <p class="field-value" id="palette-name" aria-hidden="true">Plum Velvet</p>
+            </fieldset>
+            <fieldset>
+              <legend>Appearance</legend>
+              <div class="segments">
+                <label><input class="sr-only" type="radio" name="theme" value="light"><span>Light</span></label>
+                <label><input class="sr-only" type="radio" name="theme" value="dark" checked><span>Dark</span></label>
+              </div>
+            </fieldset>
+            <label class="select-field">
+              <span class="field-label">Typography</span>
+              <select name="type">
+                <option value="EDITORIAL_SERIF">Editorial Serif</option>
+                <option value="GOOGLE_FLEX">Google Flex</option>
+                <option value="NEO_GEOMETRIC" selected>Neo-Geometric</option>
+              </select>
+            </label>
+            <div>
+              <div class="field-label range-label"><label for="text-scale">Text size</label><output id="scale-value" for="text-scale" aria-hidden="true">100%</output></div>
+              <input id="text-scale" name="scale" type="range" min="100" max="200" step="25" value="100" aria-valuetext="100 percent">
+              <div class="range-bounds" aria-hidden="true"><span>100%</span><span>200%</span></div>
+            </div>
+            <label class="select-field"><span class="field-label">Motion</span>
+              <select name="motion"><option value="system">Follow system</option><option value="on">Show animations</option><option value="off">Reduce motion</option></select>
+            </label>
+            <details class="advanced">
+              <summary>Shape and screen state</summary>
+              <label class="select-field"><span class="field-label">Shape profile</span>
+                <select name="shape"><option value="standard">Standard corners</option><option value="soft">Softer corners</option><option value="arch">Focal arch</option></select>
+              </label>
+              <label class="select-field"><span class="field-label">Screen state</span>
+                <select name="state"><option value="content">Content</option><option value="loading">Loading</option><option value="empty">Empty</option><option value="error">Error</option></select>
+              </label>
+            </details>
+          </div>
+          <div class="preset-actions">
+            <button type="button" id="copy-preset" class="copy">Copy Kotlin</button>
+            <button class="reset" type="reset">Reset preview</button>
+            <a class="narrow-shortcut" href="#preview-title">Back to preview</a>
+          </div>
+          <p class="copy-note" id="copy-result" role="status">Kotlin updates with the selected theme.</p>
+        </aside>
+      </form>
+      <section class="code-panel" id="kotlin" aria-labelledby="code-title">
+        <div class="code-bar">
+          <h2 id="code-title">Use this theme in Compose</h2>
+        </div>
+        <label for="kotlin-source" class="sr-only">Generated Kotlin theme preset</label>
+        <textarea id="kotlin-source" rows="7" readonly spellcheck="false"></textarea>
+        <p class="copy-note">Add the Kotlin starter files to your app before using this preset.</p>
+      </section>
+    </main>
+    <footer class="footer"><span>Browser simulation of the Compose design kit.</span><a href="https://developer.android.com/develop/ui/compose">Android Compose documentation</a></footer>
+  </div>
+  <script>
+    const palettes = [
+      { id: 'TERRACOTTA_INK', name: 'Terracotta Ink', paper: '#fff8f6', ink: '#1a110f', light: ['#9c4228', '#77574d', '#6b5d2f'], dark: '#ffb5a0' },
+      { id: 'MATCHA_GROVE', name: 'Matcha Grove', paper: '#f8faf0', ink: '#151911', light: ['#436835', '#55624c', '#386666'], dark: '#aad18d' },
+      { id: 'COBALT_PRESS', name: 'Cobalt Press', paper: '#f8f9ff', ink: '#101521', light: ['#2e5998', '#545f71', '#6e5676'], dark: '#a9c7ff' },
+      { id: 'OCHRE_PAPER', name: 'Ochre Paper', paper: '#fff9ee', ink: '#1b150b', light: ['#7d5700', '#6d5c3f', '#4d6544'], dark: '#f2bf58' },
+      { id: 'PLUM_VELVET', name: 'Plum Velvet', paper: '#fff8fc', ink: '#1b121c', light: ['#7b4e7f', '#6b586b', '#82524a'], dark: '#e5b5e7' }
+    ];
+    const states = {
+      loading: { title: 'Getting things ready', description: 'Your content is on its way.', action: 'Show content' },
+      empty: { title: 'Nothing here yet', description: 'Content will appear here when it’s available.', action: 'Show content' },
+      error: { title: 'This screen couldn’t load', description: 'Try refreshing the content.', action: 'Try again' }
+    };
+    const presets = {
+      vesper: { name: 'Vesper', palette: 'PLUM_VELVET', theme: 'dark', type: 'NEO_GEOMETRIC' },
+      daybook: { name: 'Daybook', palette: 'TERRACOTTA_INK', theme: 'light', type: 'EDITORIAL_SERIF' },
+      mise: { name: 'Mise', palette: 'MATCHA_GROVE', theme: 'light', type: 'GOOGLE_FLEX' }
+    };
+    const tracks = [
+      { name: 'Blue Hour', artist: 'The Quiet Forms', length: 18, step: .46, notes: [50, 57, 60, 64, 65, 64, 60, 57], color: .24 },
+      { name: 'Soft Signal', artist: 'Bureau of Sound', length: 20, step: .36, notes: [55, 62, 65, 69, 70, 65, 62, 58], color: .36 },
+      { name: 'Night Garden', artist: 'The Quiet Forms', length: 16, step: .55, notes: [48, 55, 60, 63, 67, 63, 60, 55], color: .15 }
+    ];
+    const recipes = {
+      orzo: {
+        name: 'Lemon orzo', time: '25 min', timer: 12 * 60, timerName: 'Simmer timer',
+        ingredients: [[180, 'g', 'Orzo'], [450, 'mL', 'Vegetable stock'], [100, 'g', 'Baby spinach'], [30, 'g', 'Parmesan'], [1, '', 'Lemon'], [1, 'tbsp', 'Olive oil']],
+        method: ['Warm the oil and toast the dry orzo for 2 minutes.', 'Add the stock and simmer for about 12 minutes, stirring until the orzo is tender.', 'Fold in the spinach until wilted. Finish with Parmesan and the zest and juice of the lemon.']
+      },
+      noodles: {
+        name: 'Sesame noodles', time: '20 min', timer: 7 * 60, timerName: 'Noodle timer',
+        ingredients: [[160, 'g', 'Dry wheat noodles'], [2, 'tbsp', 'Soy sauce'], [1, 'tbsp', 'Toasted sesame oil'], [1, 'tbsp', 'Rice vinegar'], [120, 'g', 'Cucumber'], [1, 'tbsp', 'Sesame seeds']],
+        method: ['Cook the noodles until tender, following the package timing. Start checking after 7 minutes.', 'Whisk the soy sauce, sesame oil, and vinegar. Slice the cucumber.', 'Drain the noodles and toss with the dressing. Add the cucumber and sesame seeds.']
+      }
+    };
+    const byId = (id) => document.getElementById(id);
+    const studio = byId('studio');
+    const preview = byId('preview');
+    const scenes = [...preview.querySelectorAll('[data-app]')];
+    const screen = byId('device-screen');
+    const screenScroll = byId('screen-scroll');
+    const desktop = matchMedia('(min-width: 51.01rem)');
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const sheet = byId('queue-sheet');
+    const player = preview.querySelector('.music');
+    const audio = byId('studio-track');
+    const cover = byId('album-cover');
+    const waveform = byId('waveform');
+    const seek = byId('seek');
+    const play = byId('play-track');
+    const source = byId('kotlin-source');
+    const copyResult = byId('copy-result');
+    const inputs = studio.elements;
+    const savedStyles = new Map();
+    const waveformBins = 54;
+    const demoTrackCount = tracks.length;
+    const numberFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
+    let activeApp = '';
+    let activeTrack = 0;
+    let playerFrame = 0;
+    let trackAnimations = [];
+
+    function readStorage(key, fallback) {
+      try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+    }
+    function writeStorage(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    const playerKey = 'compose-studio-vesper-v1';
+    const repeatModes = ['off', 'all', 'one'];
+    const preferences = readStorage(playerKey, {});
+    const savedVolume = Number.isFinite(preferences.volume) ? Math.max(0, Math.min(1, preferences.volume)) : .75;
+    const playback = {
+      shuffle: Boolean(preferences.shuffle),
+      repeat: repeatModes.includes(preferences.repeat) ? preferences.repeat : 'off',
+      volume: savedVolume,
+      lastVolume: Number.isFinite(preferences.lastVolume) && preferences.lastVolume > 0 ? Math.min(1, preferences.lastVolume) : savedVolume || .75,
+      muted: Boolean(preferences.muted),
+      remaining: Boolean(preferences.remaining),
+      favorites: Array.isArray(preferences.favorites) ? preferences.favorites : []
+    };
+    const omittedTracks = new Set();
+    const history = [];
+    let pendingTracks = [];
+    let repeatCycle = null;
+    let queueView = 'library';
+
+    function savePlayback() { writeStorage(playerKey, playback); }
+    function orderedTracks() { return tracks.map((_, index) => index); }
+    function shuffled(indices) {
+      const result = [...indices];
+      for (let index = result.length - 1; index > 0; index--) {
+        const swap = Math.floor(Math.random() * (index + 1));
+        [result[index], result[swap]] = [result[swap], result[index]];
+      }
+      return result;
+    }
+    function resetSequence(index) {
+      omittedTracks.clear();
+      repeatCycle = null;
+      const order = orderedTracks();
+      pendingTracks = playback.shuffle ? shuffled(order.filter((track) => track !== index)) : order.slice(index + 1);
+    }
+    function upcomingTracks(allowWrap = playback.repeat === 'all') {
+      if (pendingTracks.length || !allowWrap) return pendingTracks;
+      if (!repeatCycle) {
+        const order = orderedTracks().filter((index) => !omittedTracks.has(index));
+        repeatCycle = playback.shuffle
+          ? [...shuffled(order.filter((index) => index !== activeTrack)), ...order.filter((index) => index === activeTrack)]
+          : order;
+      }
+      return repeatCycle;
+    }
+    function rememberTrack() {
+      history.push(activeTrack);
+      if (history.length > 200) history.shift();
+    }
+    function playerTrackKey(index) {
+      const track = tracks[index];
+      return track.file ? [track.file.name, track.file.size, track.file.lastModified].join(':') : 'built-in:' + track.name;
+    }
+    function renderPlaybackOptions() {
+      const queue = upcomingTracks();
+      const next = queue[0];
+      byId('next-track-title').textContent = next === undefined ? 'End of queue' : tracks[next].name;
+      byId('queue-count').textContent = queue.length + (queue.length === 1 ? ' track' : ' tracks');
+      byId('next-track').disabled = next === undefined && playback.repeat !== 'one';
+      byId('favorite-track').setAttribute('aria-pressed', String(playback.favorites.includes(playerTrackKey(activeTrack))));
+      byId('shuffle-tracks').setAttribute('aria-pressed', String(playback.shuffle));
+      byId('shuffle-tracks').title = playback.shuffle ? 'Shuffle on' : 'Shuffle off';
+      const repeat = byId('repeat-track');
+      repeat.dataset.mode = playback.repeat;
+      repeat.title = 'Repeat ' + playback.repeat;
+      repeat.setAttribute('aria-label', repeat.title + '. Change repeat mode');
+      audio.loop = playback.repeat === 'one';
+      audio.volume = playback.volume;
+      audio.muted = playback.muted;
+      const volume = Math.round(audio.volume * 100);
+      const silent = audio.muted || volume === 0;
+      const level = silent ? 'off' : volume < 50 ? 'low' : 'high';
+      const volumeLabel = volume + '%';
+      byId('open-volume').dataset.level = level;
+      const mute = byId('mute-player');
+      mute.dataset.level = level;
+      mute.title = silent ? 'Unmute' : 'Mute';
+      mute.setAttribute('aria-pressed', String(silent));
+      const slider = byId('volume-slider');
+      slider.value = volume;
+      slider.setAttribute('aria-valuetext', audio.muted ? volumeLabel + ', muted' : volumeLabel);
+      byId('volume-value').value = volumeLabel;
+      byId('track-length').setAttribute('aria-label', playback.remaining ? 'Show track duration' : 'Show time remaining');
+    }
+    function advanceTrack(autoplay, manual = false) {
+      const [next, ...rest] = upcomingTracks(playback.repeat === 'all' || (manual && playback.repeat === 'one'));
+      if (next === undefined) { renderPlayer(); return; }
+      pendingTracks = rest;
+      repeatCycle = null;
+      rememberTrack();
+      selectTrack(next, autoplay, 1);
+    }
+
+    palettes.forEach((palette) => {
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'palette';
+      input.value = palette.id;
+      input.id = 'palette-' + palette.id;
+      input.className = 'sr-only';
+      input.defaultChecked = palette.id === presets.vesper.palette;
+      input.setAttribute('aria-label', palette.name);
+      label.title = palette.name;
+      const swatch = document.createElement('span');
+      swatch.className = 'swatch';
+      swatch.setAttribute('aria-hidden', 'true');
+      ['a', 'b', 'c'].forEach((token, i) => swatch.style.setProperty('--swatch-' + token, palette.light[i]));
+      label.append(input, swatch);
+      byId('swatches').append(label);
+    });
+
+    function positionSheet() {
+      const bounds = screen.getBoundingClientRect();
+      const space = Math.min(bounds.bottom, innerHeight - 8) - Math.max(bounds.top, 8);
+      const anchored = desktop.matches && inputs.width.value === 'device' && space >= 220;
+      sheet.classList.toggle('anchored', anchored);
+      if (!anchored) return;
+      sheet.style.setProperty('--sheet-left', (bounds.left + 7) + 'px');
+      sheet.style.setProperty('--sheet-width', (bounds.width - 14) + 'px');
+      sheet.style.setProperty('--sheet-bottom', (innerHeight - Math.min(bounds.bottom, innerHeight - 8) + 7) + 'px');
+      sheet.style.setProperty('--sheet-height', (space - 14) + 'px');
+    }
+
+    function timeLabel(seconds) {
+      const whole = Math.max(0, Math.floor(seconds));
+      return Math.floor(whole / 60) + ':' + String(whole % 60).padStart(2, '0');
+    }
+    function motionEnabled() {
+      return inputs.motion.value === 'on' || (inputs.motion.value === 'system' && !reduceMotion.matches);
+    }
+    function renderMotion() {
+      preview.dataset.motion = motionEnabled() ? 'on' : 'off';
+      if (!motionEnabled()) trackAnimations.forEach((animation) => animation.cancel());
+    }
+    function discPath(lobes, amplitude) {
+      const points = Array.from({ length: 108 }, (_, index) => {
+        const angle = index / 108 * 2 * Math.PI - Math.PI / 2;
+        const radius = 63 + Math.cos(lobes * (angle + Math.PI / 2)) * amplitude;
+        return (Math.cos(angle) * radius).toFixed(2) + ' ' + (Math.sin(angle) * radius).toFixed(2);
+      });
+      return 'path("M' + points.join('L') + 'Z")';
+    }
+
+    function normalizedLevels(energy, samples) {
+      const rms = energy.map((sum, index) => Math.sqrt(sum / (samples[index] || 1)));
+      const peak = Math.max(...rms, .001);
+      return Array.from(rms, (level) => 8 + 89 * (level / peak) ** .9);
+    }
+    function createTrackSource(track) {
+      const rate = 22050;
+      const count = rate * track.length;
+      const wav = new ArrayBuffer(44 + count * 2);
+      const view = new DataView(wav);
+      const energy = new Float64Array(waveformBins);
+      const samples = new Uint32Array(waveformBins);
+      for (const [offset, tag] of [[0, 'RIFF'], [8, 'WAVE'], [12, 'fmt '], [36, 'data']]) {
+        [...tag].forEach((letter, index) => view.setUint8(offset + index, letter.charCodeAt(0)));
+      }
+      view.setUint32(4, wav.byteLength - 8, true);
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, rate, true);
+      view.setUint32(28, rate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      view.setUint32(40, count * 2, true);
+
+      const tau = Math.PI * 2;
+      const notes = track.notes.map((note) => 440 * 2 ** ((note - 69) / 12));
+      for (let index = 0; index < count; index++) {
+        const time = index / rate;
+        const beat = Math.floor(time / track.step);
+        const age = time - beat * track.step;
+        const phase = notes[beat % notes.length] * tau * age;
+        const bass = notes[0] * tau * time / 2;
+        const envelope = Math.min(age * 24, 1) * Math.exp(-age * 5) * Math.min((track.step - age) * 24, 1);
+        const fade = Math.min(time * 4, (track.length - time) * 1.8, 1);
+        const melody = (.55 * Math.sin(phase) + track.color * Math.sin(phase * 2)) * envelope;
+        const pad = .11 * Math.sin(bass) + .07 * Math.sin(bass * 1.5);
+        const phrasing = .32 + .68 * Math.sin(Math.PI * time / track.length) ** 1.3;
+        const sample = (melody + pad) * fade * phrasing;
+        view.setInt16(44 + index * 2, Math.round(sample * 9500), true);
+        const bin = Math.floor(index / count * waveformBins);
+        energy[bin] += sample ** 2;
+        samples[bin]++;
+      }
+      track.levels = normalizedLevels(energy, samples);
+      track.src = URL.createObjectURL(new Blob([wav], { type: 'audio/wav' }));
+    }
+
+    async function analyzeImportedTrack(track) {
+      if (!window.AudioContext || track.file.size > 64 * 1024 * 1024) return;
+      track.analyzed = true;
+      let context;
+      try {
+        context = new AudioContext();
+        const decoded = await context.decodeAudioData(await track.file.arrayBuffer());
+        const energy = new Float64Array(waveformBins);
+        const samples = new Uint32Array(waveformBins);
+        for (let channel = 0; channel < decoded.numberOfChannels; channel++) {
+          const pcm = decoded.getChannelData(channel);
+          const stride = Math.max(1, Math.floor(pcm.length / 260000));
+          for (let index = 0; index < pcm.length; index += stride) {
+            const bin = Math.floor(index / pcm.length * waveformBins);
+            energy[bin] += pcm[index] ** 2;
+            samples[bin]++;
+          }
+        }
+        track.levels = normalizedLevels(energy, samples);
+        if (tracks[activeTrack] === track) drawWaveform(track);
+      } catch {
+        // The native player can still seek when this codec cannot be decoded for analysis.
+      } finally {
+        if (context) void context.close().catch(() => {});
+      }
+    }
+
+    function drawWaveform(track) {
+      const levels = track.levels ?? Array(waveformBins).fill(9);
+      waveform.replaceChildren(...levels.map((level) => {
+        const bar = document.createElement('span');
+        bar.style.setProperty('--amplitude', level + '%');
+        return bar;
+      }));
+      renderProgress();
+    }
+    function renderProgress() {
+      const duration = Number.isFinite(audio.duration) ? audio.duration : (tracks[activeTrack].length ?? 0);
+      seek.max = duration;
+      seek.value = audio.currentTime;
+      seek.setAttribute('aria-valuetext', timeLabel(audio.currentTime) + ' of ' + timeLabel(duration));
+      byId('track-time').textContent = timeLabel(audio.currentTime);
+      const clock = duration ? (playback.remaining ? '−' + timeLabel(Math.ceil(Math.max(0, duration - audio.currentTime))) : timeLabel(duration)) : '–:–';
+      if (byId('track-length').textContent !== clock) byId('track-length').textContent = clock;
+      const filled = duration ? Math.round(audio.currentTime / duration * waveform.children.length) : 0;
+      Array.from(waveform.children).forEach((bar, index) => bar.classList.toggle('is-played', index < filled));
+    }
+    function tickPlayer() {
+      renderProgress();
+      playerFrame = audio.paused || audio.ended || !motionEnabled() ? 0 : requestAnimationFrame(tickPlayer);
+    }
+    function renderPlayer() {
+      const playing = !audio.paused && !audio.ended;
+      player.dataset.playing = String(playing);
+      play.dataset.playing = String(playing);
+      play.setAttribute('aria-label', playing ? 'Pause audio' : 'Play audio');
+      if (playerFrame) cancelAnimationFrame(playerFrame);
+      tickPlayer();
+    }
+    function showTrackError() {
+      byId('track-status').textContent = 'This audio format could not play in this browser.';
+      byId('track-status').hidden = false;
+    }
+    async function playCurrentTrack() {
+      byId('track-status').hidden = true;
+      try { await audio.play(); }
+      catch (error) { if (error.name !== 'AbortError') showTrackError(); }
+    }
+    function renderQueue() {
+      const indices = queueView === 'next' ? upcomingTracks() : orderedTracks().filter((index) =>
+        queueView === 'library' || playback.favorites.includes(playerTrackKey(index)));
+      byId('audio-picker').hidden = queueView !== 'library';
+      for (const button of sheet.querySelectorAll('[data-queue-view]')) {
+        button.setAttribute('aria-pressed', String(button.dataset.queueView === queueView));
+      }
+      byId('queue-status').textContent = indices.length ? '' : (queueView === 'next' ? 'No tracks queued.' : 'Favorite a track to find it here.');
+      byId('queue-list').replaceChildren(...indices.map((index, position) => {
+        const track = tracks[index];
+        const row = document.createElement('div');
+        row.className = 'queue-row';
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'scene-button queue-track';
+        button.setAttribute('aria-current', String(index === activeTrack));
+        const length = document.createElement('span');
+        length.textContent = track.length ? timeLabel(track.length) : 'Local file';
+        button.append(track.name, length);
+        button.addEventListener('click', () => {
+          const direction = Math.sign(index - activeTrack);
+          if (direction) rememberTrack();
+          if (queueView === 'next') {
+            pendingTracks = upcomingTracks().slice(position + 1);
+            repeatCycle = null;
+          } else {
+            resetSequence(index);
+          }
+          sheet.close();
+          selectTrack(index, true, direction);
+        });
+        row.append(button);
+        if (queueView === 'next') {
+          row.append(queueAction('Move up', index, position === 0, () => {
+            const order = [...upcomingTracks()];
+            [order[position - 1], order[position]] = [order[position], order[position - 1]];
+            updateQueue(order, track.name + ' moved up.', index);
+          }));
+          row.append(queueAction('Remove', index, false, () => {
+            omittedTracks.add(index);
+            updateQueue(upcomingTracks().filter((queued) => queued !== index), track.name + ' removed.', index);
+          }));
+        } else if (index !== activeTrack) {
+          row.append(queueAction('Play next', index, false, () => {
+            omittedTracks.delete(index);
+            updateQueue([index, ...upcomingTracks().filter((queued) => queued !== index)], track.name + ' will play next.', index);
+          }));
+        }
+        return row;
+      }));
+    }
+    function queueAction(label, index, disabled, action) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'scene-button queue-action';
+      button.textContent = label;
+      button.setAttribute('aria-label', label + ' ' + tracks[index].name);
+      button.dataset.queueTrack = index;
+      button.disabled = disabled;
+      button.addEventListener('click', action);
+      return button;
+    }
+    function updateQueue(order, status, index) {
+      pendingTracks = order;
+      repeatCycle = null;
+      renderPlaybackOptions();
+      renderQueue();
+      byId('queue-status').textContent = status;
+      (sheet.querySelector('[data-queue-track="' + index + '"]:not([disabled])') ?? sheet.querySelector('[data-queue-view="next"]')).focus({ preventScroll: true });
+    }
+    function selectTrack(index, autoplay = false, direction = 0) {
+      const track = tracks[index];
+      activeTrack = index;
+      if (!track.src) createTrackSource(track);
+      audio.src = track.src;
+      audio.load();
+      byId('track-title').textContent = track.name;
+      byId('track-artist').textContent = track.artist;
+      cover.dataset.track = index % demoTrackCount + 1;
+      byId('track-status').hidden = true;
+      drawWaveform(track);
+      renderPlaybackOptions();
+      if (sheet.open) renderQueue();
+      renderPlayer();
+      if (track.file && !track.analyzed) void analyzeImportedTrack(track);
+      trackAnimations.forEach((animation) => animation.cancel());
+      if (direction && motionEnabled()) {
+        trackAnimations = [cover, byId('track-copy')].map((element, position) => element.animate(
+          [{ transform: 'translateX(' + direction * (position ? 11 : 19) + 'px)', opacity: .46 }, { transform: 'none', opacity: 1 }],
+          { duration: 310, easing: 'cubic-bezier(.23,.9,.27,1)' }
+        ));
+      }
+      if (autoplay) void playCurrentTrack();
+    }
+
+    const sampleNotes = {
+      active: 'morning',
+      entries: [
+        { id: 'morning', title: 'A quieter morning', body: 'Take the long way home. The avenue is still in shade before nine, and the bakery opens just as the street wakes up.', updated: Date.now() },
+        { id: 'reading', title: 'Reading list', body: 'Look up the library’s design shelf. Borrow one book on typography and one book with no practical purpose.', updated: Date.now() - 86400000 }
+      ]
+    };
+    const noteKey = 'compose-studio-daybook-v1';
+    const savedNotes = readStorage(noteKey, sampleNotes);
+    const notebook = Array.isArray(savedNotes.entries) ? savedNotes : sampleNotes;
+    let activeNote = notebook.entries.find((entry) => entry.id === notebook.active) ?? notebook.entries[0] ?? blankNote();
+    let deletedNote = null;
+
+    function blankNote() {
+      return { id: typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : String(Date.now()), title: '', body: '', updated: Date.now() };
+    }
+
+    function noteDate(time) {
+      return new Date(time).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    }
+    function renderNoteList() {
+      const term = byId('note-search').value.trim().toLocaleLowerCase();
+      const entries = notebook.entries
+        .filter(({ title, body }) => (title + '\n' + body).toLocaleLowerCase().includes(term))
+        .sort((first, second) => second.updated - first.updated);
+      byId('note-count').textContent = notebook.entries.length + (notebook.entries.length === 1 ? ' note' : ' notes');
+      byId('note-empty').hidden = entries.length > 0;
+      byId('note-list').replaceChildren(...entries.map((note) => {
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'scene-button';
+        row.setAttribute('aria-current', String(activeNote.id === note.id));
+        const title = document.createElement('b');
+        title.textContent = note.title.trim() || 'Untitled note';
+        const date = document.createElement('small');
+        date.textContent = noteDate(note.updated);
+        row.append(title, date);
+        row.addEventListener('click', () => {
+          activeNote = note;
+          notebook.active = note.id;
+          const stored = writeStorage(noteKey, notebook);
+          renderNotebook(stored ? 'Saved on this device' : 'Available in this tab');
+          byId('note-title').focus({ preventScroll: true });
+        });
+        return row;
+      }));
+    }
+    function renderNotebook(status = 'Changes save as you write') {
+      byId('note-title').value = activeNote.title;
+      byId('note-paper').value = activeNote.body;
+      byId('note-date').textContent = noteDate(activeNote.updated);
+      byId('note-status').textContent = status;
+      byId('delete-note').hidden = !notebook.entries.includes(activeNote);
+      byId('undo-note').hidden = !deletedNote;
+      renderNoteList();
+    }
+    function saveNote() {
+      const title = byId('note-title').value;
+      const body = byId('note-paper').value;
+      if (activeNote.title === title && activeNote.body === body) return;
+      if (!notebook.entries.includes(activeNote)) {
+        if (!title.trim() && !body.trim()) return;
+        notebook.entries.push(activeNote);
+      }
+      Object.assign(activeNote, { title, body, updated: Date.now() });
+      notebook.active = activeNote.id;
+      const status = writeStorage(noteKey, notebook) ? 'Saved on this device' : 'Available in this tab';
+      byId('note-status').textContent = status;
+      byId('note-date').textContent = noteDate(activeNote.updated);
+      byId('delete-note').hidden = false;
+      renderNoteList();
+    }
+
+    const recipeKey = 'compose-studio-mise-v1';
+    const cooking = readStorage(recipeKey, { active: 'orzo', saved: {} });
+    const activeRecipe = byId('recipe-picker');
+    activeRecipe.value = Object.hasOwn(recipes, cooking.active) ? cooking.active : 'orzo';
+    function recipeState() {
+      const recipe = recipes[activeRecipe.value];
+      return cooking.saved[activeRecipe.value] ??= {
+        servings: 2, ingredients: [], method: [], remaining: recipe.timer * 1000, deadline: 0
+      };
+    }
+    function saveCooking() {
+      cooking.active = activeRecipe.value;
+      writeStorage(recipeKey, cooking);
+    }
+    function updateTimer() {
+      const state = recipeState();
+      const remaining = state.deadline ? Math.max(0, state.deadline - Date.now()) : state.remaining;
+      if (state.deadline && !remaining) {
+        state.deadline = 0;
+        state.remaining = 0;
+        saveCooking();
+        byId('timer-status').textContent = 'Cooking timer finished.';
+      }
+      byId('timer-time').textContent = timeLabel(Math.ceil(remaining / 1000));
+      byId('timer-toggle').textContent = state.deadline ? 'Pause' : 'Start';
+      byId('timer-toggle').setAttribute('aria-pressed', String(Boolean(state.deadline)));
+      byId('timer-toggle').disabled = remaining === 0;
+    }
+    function renderRecipe(preserveFocus = null) {
+      const recipe = recipes[activeRecipe.value];
+      const state = recipeState();
+      const view = inputs['recipe-view'].value;
+      const steps = view === 'method';
+      const items = recipe[view];
+      const checked = state[view];
+      byId('recipe-title').textContent = recipe.name;
+      byId('recipe-time').textContent = recipe.time;
+      byId('serving-count').value = state.servings;
+      byId('less-servings').disabled = state.servings <= 1;
+      byId('more-servings').disabled = state.servings >= 12;
+      byId('clear-checks').disabled = checked.length === 0;
+      byId('recipe-progress').textContent = checked.length + ' of ' + items.length + (steps ? ' steps done' : ' ingredients ready');
+      byId('cook-timer').hidden = !steps;
+      byId('timer-label').textContent = recipe.timerName;
+
+      const list = byId('recipe-checklist');
+      list.replaceChildren(...items.map((item, index) => {
+        const label = document.createElement('label');
+        label.className = 'recipe-check';
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.checked = checked.includes(index);
+        input.addEventListener('change', () => {
+          state[view] = input.checked ? [...checked, index] : checked.filter((itemIndex) => itemIndex !== index);
+          saveCooking();
+          renderRecipe(index);
+        });
+        const copy = document.createElement('span');
+        const title = document.createElement('b');
+        title.textContent = steps ? (index + 1) + '. ' + item : item[2];
+        copy.append(title);
+        if (!steps) {
+          const measure = document.createElement('strong');
+          measure.className = 'numeric';
+          measure.textContent = numberFormat.format(item[0] * state.servings / 2) + (item[1] ? ' ' + item[1] : '');
+          copy.append(measure);
+        }
+        label.append(input, copy);
+        return label;
+      }));
+      if (preserveFocus !== null) list.children[preserveFocus].querySelector('input').focus({ preventScroll: true });
+      updateTimer();
+    }
+
+    function render() {
+      const nextApp = inputs.app.value;
+      if (activeApp !== nextApp) {
+        activeApp = nextApp;
+        const style = savedStyles.get(activeApp) ?? presets[activeApp];
+        inputs.palette.value = style.palette;
+        inputs.theme.value = style.theme;
+        inputs.type.value = style.type;
+        screenScroll.scrollTop = 0;
+      }
+      const palette = palettes.find(({ id }) => id === inputs.palette.value);
+      const dark = inputs.theme.value === 'dark';
+      const scale = Number(inputs.scale.value);
+      const currentState = states[inputs.state.value];
+      const name = presets[activeApp].name;
+      if ((activeApp !== 'vesper' || currentState) && !audio.paused) audio.pause();
+      preview.setAttribute('aria-label', name + ' app preview');
+      preview.dataset.theme = inputs.theme.value;
+      preview.dataset.width = inputs.width.value;
+      preview.dataset.type = inputs.type.value;
+      preview.dataset.shape = inputs.shape.value;
+      renderMotion();
+      screenScroll.tabIndex = desktop.matches && inputs.width.value === 'device' ? 0 : -1;
+      byId('device-label').textContent = inputs.width.value === 'device' ? 'Pixel 9 display proportions · 1080 × 2424' : 'Responsive canvas · browser preview';
+      preview.style.setProperty('--paper', dark ? palette.ink : palette.paper);
+      preview.style.setProperty('--ink', dark ? palette.paper : palette.ink);
+      preview.style.setProperty('--accent', dark ? palette.dark : palette.light[0]);
+      preview.style.setProperty('--on-accent', dark ? palette.ink : '#ffffff');
+      preview.style.setProperty('--scale', scale / 100);
+      document.documentElement.style.setProperty('--studio-active', palette.dark);
+      byId('palette-name').textContent = palette.name;
+      byId('scale-value').value = scale + '%';
+      inputs.scale.setAttribute('aria-valuetext', scale + ' percent');
+      for (const scene of scenes) scene.hidden = Boolean(currentState) || scene.dataset.app !== activeApp;
+      byId('other-state').hidden = !currentState;
+      if (currentState) {
+        byId('state-title').textContent = currentState.title;
+        byId('state-description').textContent = currentState.description;
+        byId('return-to-content').textContent = currentState.action;
+      }
+      source.value = [
+        'AppExpressiveTheme(', '    preset = AppPalettePreset.' + palette.id + ',',
+        '    darkTheme = ' + dark + ',', '    typographyArchetype = AppTypographyArchetype.' + inputs.type.value,
+        ') {', '    // Render your ' + name + ' screen here.', '}', '',
+        '// Preview at ' + scale + '% font scale in Android.',
+        '// Shape direction: ' + inputs.shape.selectedOptions[0].textContent + '.'
+      ].join('\n');
+      copyResult.textContent = 'Kotlin updates with the selected theme.';
+    }
+
+    function showCollection(view) {
+      queueView = view;
+      renderQueue();
+      positionSheet();
+      sheet.showModal();
+    }
+    byId('open-queue').addEventListener('click', () => showCollection('library'));
+    byId('open-up-next').addEventListener('click', () => showCollection('next'));
+    for (const button of sheet.querySelectorAll('[data-queue-view]')) {
+      button.addEventListener('click', () => { queueView = button.dataset.queueView; renderQueue(); });
+    }
+    sheet.querySelector('[data-close-sheet]').addEventListener('click', () => sheet.close());
+    byId('audio-files').addEventListener('change', ({ target }) => {
+      if (!target.files.length) return;
+      const firstNew = tracks.length;
+      for (const file of target.files) {
+        tracks.push({ file, name: file.name.replace(/\.[^.]+$/, '') || file.name, artist: 'From this device', src: URL.createObjectURL(file) });
+      }
+      target.value = '';
+      sheet.close();
+      rememberTrack();
+      resetSequence(firstNew);
+      selectTrack(firstNew, true, 1);
+    });
+    window.addEventListener('resize', () => { if (sheet.open) positionSheet(); });
+    play.addEventListener('click', () => {
+      if (audio.paused) void playCurrentTrack();
+      else audio.pause();
+    });
+    byId('previous-track').addEventListener('click', () => {
+      const previous = history.at(-1) ?? (!playback.shuffle && activeTrack > 0 ? activeTrack - 1 : undefined);
+      if (audio.currentTime > 3 || previous === undefined) {
+        if (Number.isFinite(audio.duration)) audio.currentTime = 0;
+        renderProgress();
+        return;
+      }
+      history.pop();
+      pendingTracks = [activeTrack, ...upcomingTracks().filter((index) => index !== activeTrack && index !== previous)];
+      repeatCycle = null;
+      selectTrack(previous, !audio.paused, -1);
+    });
+    byId('next-track').addEventListener('click', () => advanceTrack(!audio.paused, true));
+    byId('repeat-track').addEventListener('click', () => {
+      playback.repeat = repeatModes[(repeatModes.indexOf(playback.repeat) + 1) % repeatModes.length];
+      repeatCycle = null;
+      savePlayback();
+      renderPlaybackOptions();
+    });
+    byId('shuffle-tracks').addEventListener('click', () => {
+      playback.shuffle = !playback.shuffle;
+      const forward = pendingTracks.filter((index) => index !== activeTrack);
+      pendingTracks = playback.shuffle ? shuffled(forward) : forward.sort((left, right) => left - right);
+      repeatCycle = null;
+      savePlayback();
+      renderPlaybackOptions();
+    });
+    byId('favorite-track').addEventListener('click', () => {
+      const key = playerTrackKey(activeTrack);
+      playback.favorites = playback.favorites.includes(key)
+        ? playback.favorites.filter((favorite) => favorite !== key)
+        : [...playback.favorites, key];
+      savePlayback();
+      renderPlaybackOptions();
+    });
+    byId('track-length').addEventListener('click', () => {
+      playback.remaining = !playback.remaining;
+      savePlayback();
+      renderPlaybackOptions();
+      renderProgress();
+    });
+    byId('open-volume').addEventListener('click', ({ currentTarget }) => {
+      const panel = byId('player-volume');
+      panel.hidden = !panel.hidden;
+      currentTarget.setAttribute('aria-expanded', String(!panel.hidden));
+    });
+    byId('volume-slider').addEventListener('input', ({ target }) => {
+      playback.volume = Number(target.value) / 100;
+      playback.muted = false;
+      if (playback.volume > 0) playback.lastVolume = playback.volume;
+      savePlayback();
+      renderPlaybackOptions();
+    });
+    byId('mute-player').addEventListener('click', () => {
+      const silent = playback.muted || playback.volume === 0;
+      if (silent && playback.volume === 0) playback.volume = playback.lastVolume;
+      playback.muted = !silent;
+      savePlayback();
+      renderPlaybackOptions();
+    });
+    seek.addEventListener('input', () => {
+      if (Number.isFinite(audio.duration)) audio.currentTime = Number(seek.value);
+      renderProgress();
+    });
+    audio.addEventListener('loadedmetadata', () => {
+      if (Number.isFinite(audio.duration)) tracks[activeTrack].length = audio.duration;
+      renderPlayer();
+    });
+    audio.addEventListener('timeupdate', renderProgress);
+    audio.addEventListener('play', renderPlayer);
+    audio.addEventListener('pause', renderPlayer);
+    audio.addEventListener('error', showTrackError);
+    audio.addEventListener('ended', () => {
+      if (activeApp === 'vesper' && inputs.state.value === 'content') advanceTrack(true);
+      else renderPlayer();
+    });
+    reduceMotion.addEventListener('change', () => { renderMotion(); renderPlayer(); });
+
+    byId('note-title').addEventListener('input', saveNote);
+    byId('note-paper').addEventListener('input', saveNote);
+    byId('note-search').addEventListener('input', renderNoteList);
+    byId('new-note').addEventListener('click', () => {
+      activeNote = blankNote();
+      byId('note-search').value = '';
+      renderNotebook();
+      byId('note-title').focus();
+    });
+    byId('delete-note').addEventListener('click', () => {
+      deletedNote = activeNote;
+      notebook.entries = notebook.entries.filter((entry) => entry !== activeNote);
+      activeNote = notebook.entries[0] ?? blankNote();
+      notebook.active = activeNote.id;
+      writeStorage(noteKey, notebook);
+      renderNotebook('Note deleted');
+      byId('undo-note').focus({ preventScroll: true });
+    });
+    byId('undo-note').addEventListener('click', () => {
+      activeNote = deletedNote;
+      deletedNote = null;
+      notebook.entries.push(activeNote);
+      notebook.active = activeNote.id;
+      const stored = writeStorage(noteKey, notebook);
+      renderNotebook(stored ? 'Note restored' : 'Restored in this tab');
+      byId('note-title').focus({ preventScroll: true });
+    });
+
+    activeRecipe.addEventListener('change', () => { byId('timer-status').textContent = ''; saveCooking(); renderRecipe(); });
+    for (const [id, offset] of [['less-servings', -1], ['more-servings', 1]]) {
+      byId(id).addEventListener('click', () => {
+        recipeState().servings = Math.max(1, Math.min(12, recipeState().servings + offset));
+        saveCooking();
+        renderRecipe();
+      });
+    }
+    byId('clear-checks').addEventListener('click', () => {
+      recipeState()[inputs['recipe-view'].value] = [];
+      saveCooking();
+      renderRecipe();
+      byId('recipe-checklist').querySelector('input').focus({ preventScroll: true });
+    });
+    byId('timer-toggle').addEventListener('click', () => {
+      const state = recipeState();
+      byId('timer-status').textContent = '';
+      if (state.deadline) {
+        state.remaining = Math.max(0, state.deadline - Date.now());
+        state.deadline = 0;
+      } else {
+        state.deadline = Date.now() + state.remaining;
+      }
+      saveCooking();
+      updateTimer();
+    });
+    byId('timer-reset').addEventListener('click', () => {
+      const state = recipeState();
+      state.deadline = 0;
+      state.remaining = recipes[activeRecipe.value].timer * 1000;
+      byId('timer-status').textContent = 'Cooking timer reset.';
+      saveCooking();
+      updateTimer();
+    });
+    window.setInterval(() => { if (recipeState().deadline) updateTimer(); }, 250);
+
+    studio.addEventListener('input', ({ target }) => {
+      if (target.name === 'recipe-view') renderRecipe();
+      if (!preview.contains(target)) {
+        if (['theme', 'palette', 'type'].includes(target.name)) {
+          savedStyles.set(activeApp, { theme: inputs.theme.value, palette: inputs.palette.value, type: inputs.type.value });
+        }
+        render();
+        if (target.name === 'motion') renderPlayer();
+      }
+    });
+    desktop.addEventListener('change', render);
+    studio.addEventListener('submit', (event) => event.preventDefault());
+    studio.addEventListener('reset', (event) => {
+      event.preventDefault();
+      savedStyles.clear();
+      activeApp = '';
+      inputs.app.value = 'vesper';
+      inputs.width.value = 'device';
+      inputs.scale.value = 100;
+      inputs.shape.value = 'standard';
+      inputs.state.value = 'content';
+      inputs.motion.value = 'system';
+      audio.pause();
+      history.length = 0;
+      resetSequence(0);
+      selectTrack(0);
+      render();
+    });
+    byId('return-to-content').addEventListener('click', () => {
+      inputs.state.value = 'content';
+      render();
+      studio.querySelector('[name="app"]:checked').focus();
+    });
+    byId('copy-preset').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(source.value);
+        copyResult.textContent = 'Kotlin copied.';
+      } catch {
+        source.focus();
+        source.select();
+        copyResult.textContent = 'Kotlin selected. Use your device’s copy command.';
+      }
+    });
+
+    cover.style.setProperty('--resting-disc', discPath(4, .75));
+    cover.style.setProperty('--playing-disc', discPath(9, 6.5));
+    if (new URLSearchParams(location.search).get('motion') === 'on') inputs.motion.value = 'on';
+    render();
+    resetSequence(0);
+    selectTrack(0);
+    renderNotebook();
+    renderRecipe();
+  </script>
+</body>
+</html>

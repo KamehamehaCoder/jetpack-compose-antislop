@@ -1,0 +1,30 @@
+name: Compose auditor
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      matrix:
+        include:
+          - python: '3.8'
+            runner: ubuntu-22.04
+          - python: '3.13'
+            runner: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Run auditor tests
+        run: python -m unittest discover -s tests -v
+      - name: Audit the starter kit
+        run: python skills/jetpack-compose-antislop/scripts/audit_compose.py skills/jetpack-compose-antislop/assets/designsystem --fail-on-warning
