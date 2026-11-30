@@ -8,31 +8,29 @@
 
 **Give your coding agent a design system for Jetpack Compose.** Get a Material 3 Expressive starter kit, practical Android UI guidance, and a zero-dependency Python auditor for reviewing the code it generates.
 
-[Try the playground](#try-compose-studio) · [Quick start](#quick-start) · [See the auditor work](#see-the-auditor-work) · [Design kit](#design-kit) · [Review checklist](skills/jetpack-compose-antislop/references/quality-and-verification.md)
-
-## Try Compose Studio
-
-Play built-in tracks or files from your device in **Vesper**. Use the waveform to seek, edit Up next, and try shuffle, repeat, volume, or favorites. Write and search saved notes in **Daybook**, or scale ingredients, check off steps, and run a cooking timer in **Mise**.
-
-The three browser apps use code-drawn visuals. Switch palettes, appearance, typography, shapes, and text size up to 200%, or use the **Motion** setting to preview animations. Copy a Kotlin theme preset when you find a combination you want to use in Compose.
-
-[Open a private live preview in GitHub Codespaces](https://codespaces.new/KamehamehaCoder/jetpack-compose-antislop-next/tree/main). Create a codespace on this branch and open the forwarded **Compose Studio** port. Codespaces usage applies.
-
-To run it offline, use **Download raw file** on the [playground file](docs/compose-studio.html) and open the HTML in a browser. The frame uses the [Pixel 9 display proportions](https://support.google.com/pixelphone/answer/7158570) and the screens simulate UI behavior in the browser.
+[Quick start](#quick-start) · [Compose Studio](#try-compose-studio) · [Auditor](#see-the-auditor-work) · [Design kit](#design-kit) · [Review checklist](skills/jetpack-compose-antislop/references/quality-and-verification.md)
 
 ## Quick start
 
-From your Android project, install the skill with the [Skills CLI](https://github.com/vercel-labs/skills). It works with agents including Codex, Claude Code, Cursor, Antigravity, and Gemini CLI.
+From your Android project, install the skill with the Skills CLI. The CLI requires Node.js 22.20 or later and supports agents including Codex, Claude Code, Cursor, Antigravity, and Gemini CLI. [Skills CLI documentation](https://github.com/vercel-labs/skills#install-a-skill)
 
 ```sh
-npx skills add https://github.com/KamehamehaCoder/jetpack-compose-antislop-next/tree/main/skills/jetpack-compose-antislop
+npx skills add KamehamehaCoder/jetpack-compose-antislop --skill jetpack-compose-antislop
 ```
 
-For private repositories, the CLI uses your configured GitHub credentials. You can also copy [`skills/jetpack-compose-antislop/`](skills/jetpack-compose-antislop) into your agent's project skill directory, such as `.agents/skills/` for Codex or `.claude/skills/` for Claude Code.
+You can also copy [`skills/jetpack-compose-antislop/`](skills/jetpack-compose-antislop) into your agent's project skill directory, such as `.agents/skills/` for Codex or `.claude/skills/` for Claude Code.
 
-Try it on a screen with a concrete task:
+Try this prompt in your Android project.
 
 > Build a Compose settings screen with grouped rows, a theme picker, and a filter sheet. Use the shared design kit and audit the changed Kotlin files before handing it back.
+
+## Try Compose Studio
+
+Play music in **Vesper**, write and search notes in **Daybook**, or scale a recipe and run a timer in **Mise**. The standalone browser playground lets you change the palette, appearance, typography, shape, and text size, then copy a Kotlin theme preset.
+
+Use **Download raw file** on the [playground file](docs/compose-studio.html) to run it offline. The CSS frame uses the [Pixel 9 display proportions](https://support.google.com/pixelphone/answer/7158570).
+
+To run it on GitHub, create a codespace and open the forwarded **Compose Studio** port. Codespaces usage applies. [Open in GitHub Codespaces](https://codespaces.new/KamehamehaCoder/jetpack-compose-antislop/tree/main)
 
 ## See the auditor work
 

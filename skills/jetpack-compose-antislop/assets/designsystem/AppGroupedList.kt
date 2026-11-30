@@ -1,6 +1,3 @@
-// STARTER TEMPLATE
-// Agent instruction: Read `namespace` from the project's `build.gradle.kts`
-// and replace `package core.designsystem` with `<namespace>.core.designsystem`.
 package core.designsystem
 
 import androidx.compose.foundation.layout.Arrangement
@@ -27,9 +24,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
-/**
- * Position of a row inside an expressive segmented grouped card (Google Pixel Settings style).
- */
 enum class GroupedItemPosition {
     SINGLE,
     TOP,
@@ -88,10 +82,7 @@ fun AppGroupedListSection(
     }
 }
 
-/**
- * Accessible, font-scale-safe grouped list item using tonal surface layering (zero Divider clutter).
- * Pass Material Symbols VectorDrawables via `painterResource(R.drawable.ic_...)`.
- */
+/** Pass the row icon with `painterResource` for a Material Symbol drawable. */
 @Composable
 fun AppGroupedListItem(
     title: String,

@@ -1,6 +1,3 @@
-// STARTER TEMPLATE
-// Agent instruction: Read `namespace` from the project's `build.gradle.kts`
-// and replace `package core.designsystem` with `<namespace>.core.designsystem`.
 package core.designsystem
 
 import androidx.compose.foundation.layout.Arrangement
@@ -26,9 +23,6 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
-/**
- * Unified empty state using a Material Symbol inside a tonal container (zero emojis).
- */
 @Composable
 fun AppEmptyState(
     icon: Painter,
@@ -93,9 +87,6 @@ fun AppEmptyState(
     }
 }
 
-/**
- * Unified error state using semantic errorContainer roles and a clear tonal retry action.
- */
 @Composable
 fun AppErrorState(
     icon: Painter,

@@ -747,7 +747,7 @@
         </div>
         <label for="kotlin-source" class="sr-only">Generated Kotlin theme preset</label>
         <textarea id="kotlin-source" rows="7" readonly spellcheck="false"></textarea>
-        <p class="copy-note">Add the Kotlin starter files to your app before using this preset.</p>
+        <p class="copy-note">Add the Kotlin starter files to your app, then place your screen inside the theme block. Text size and shape apply to the browser preview.</p>
       </section>
     </main>
     <footer class="footer"><span>Browser simulation of the Compose design kit.</span><a href="https://developer.android.com/develop/ui/compose">Android Compose documentation</a></footer>
@@ -1039,7 +1039,7 @@
         track.levels = normalizedLevels(energy, samples);
         if (tracks[activeTrack] === track) drawWaveform(track);
       } catch {
-        // The native player can still seek when this codec cannot be decoded for analysis.
+        // Waveform decoding is optional for playback.
       } finally {
         if (context) void context.close().catch(() => {});
       }
@@ -1371,9 +1371,7 @@
       source.value = [
         'AppExpressiveTheme(', '    preset = AppPalettePreset.' + palette.id + ',',
         '    darkTheme = ' + dark + ',', '    typographyArchetype = AppTypographyArchetype.' + inputs.type.value,
-        ') {', '    // Render your ' + name + ' screen here.', '}', '',
-        '// Preview at ' + scale + '% font scale in Android.',
-        '// Shape direction: ' + inputs.shape.selectedOptions[0].textContent + '.'
+        ') {', '}'
       ].join('\n');
       copyResult.textContent = 'Kotlin updates with the selected theme.';
     }

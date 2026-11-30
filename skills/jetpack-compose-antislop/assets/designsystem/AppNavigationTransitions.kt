@@ -1,6 +1,3 @@
-// STARTER TEMPLATE
-// Agent instruction: Read `namespace` from the project's `build.gradle.kts`
-// and replace `package core.designsystem` with `<namespace>.core.designsystem`.
 package core.designsystem
 
 import androidx.compose.animation.EnterTransition
@@ -18,13 +15,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.IntOffset
 import kotlin.math.roundToInt
 
-/**
- * Shared MotionScheme-driven transition specs for consistent app-wide navigation.
- *
- * Note: On Material 3 1.5.0+ with Navigation Compose, you can also opt into the official
- * built-in `HorizontalSharedAxisNavigationTransitions` and `FadeThroughNavigationTransitions`
- * helpers when you want default predictive-back transition presets out of the box.
- */
 @Immutable
 data class AppNavigationTransitions(
     val sharedAxisXEnter: EnterTransition,
@@ -35,10 +25,7 @@ data class AppNavigationTransitions(
     val fadeThroughExit: ExitTransition
 )
 
-/**
- * Resolves `MaterialTheme.motionScheme` inside composition so spring specs can be passed
- * cleanly into non-composable `NavHost` / `composable(...)` lambdas without hardcoded `tween()`.
- */
+/** Captures the theme motion scheme in composition for use in navigation transition callbacks. */
 @Composable
 fun rememberAppNavigationTransitions(): AppNavigationTransitions {
     val motionScheme = MaterialTheme.motionScheme

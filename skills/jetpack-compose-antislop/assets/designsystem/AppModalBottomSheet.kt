@@ -1,6 +1,3 @@
-// STARTER TEMPLATE
-// Agent instruction: Read `namespace` from the project's `build.gradle.kts`
-// and replace `package core.designsystem` with `<namespace>.core.designsystem`.
 package core.designsystem
 
 import androidx.compose.foundation.layout.Column
@@ -28,13 +25,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 
-/**
- * Shared ModalBottomSheet wrapper that eliminates the Compose end-of-scroll bounce/flicker bug:
- * 1. Uses Material 3 1.5.0 unified [rememberBottomSheetState] with explicit `enabledValues`.
- * 2. Disables conflicting internal sheet insets via `contentWindowInsets = { WindowInsets(0.dp) }`.
- * 3. Absorbs unconsumed upward drag and fling (`available.y < 0f`) once expanded so scrolling
- *    past the end of a sheet list never oscillates the sheet anchor.
- */
+/** Applies system insets to the sheet content and absorbs unhandled upward scroll when expanded. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppModalBottomSheet(

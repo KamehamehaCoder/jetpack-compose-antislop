@@ -1,5 +1,3 @@
-// STARTER TEMPLATE
-// Replace this package with <namespace>.core.designsystem using your build.gradle.kts.
 package core.designsystem
 
 import androidx.compose.animation.core.animateFloatAsState

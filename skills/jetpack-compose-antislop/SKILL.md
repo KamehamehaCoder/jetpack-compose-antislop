@@ -4,7 +4,7 @@ description: Build or audit Android Jetpack Compose UI with Material 3 Expressiv
 license: MIT
 metadata:
   author: KamehamehaCoder
-  repository: https://github.com/KamehamehaCoder/jetpack-compose-antislop-next
+  repository: https://github.com/KamehamehaCoder/jetpack-compose-antislop
   version: "2.1.0"
 ---
 
