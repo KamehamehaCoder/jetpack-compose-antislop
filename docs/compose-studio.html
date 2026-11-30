@@ -118,7 +118,7 @@
     .range-label output { color: var(--studio-active); font-variant-numeric: tabular-nums; }
     .range-bounds { display: flex; justify-content: space-between; color: var(--studio-muted); font-size: .72rem; }
     input[type='range'] { width: 100%; min-height: 2rem; margin: 0; accent-color: var(--studio-active); }
-    .app-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .app-picker { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .stage-bar .app-picker span { min-height: 2.5rem; padding-inline: clamp(.45rem, 1vw, .8rem); }
     .advanced { border-top: 1px solid var(--studio-line); padding-top: .55rem; color: var(--studio-muted); }
     .advanced summary { width: fit-content; cursor: pointer; font-size: .84rem; padding-block: .38rem; }
@@ -462,6 +462,137 @@
     dialog h3 { margin: 0 0 .28em; font: var(--display-weight) calc(var(--scale) * 1.6rem)/1.1 var(--display); }
     dialog p { margin: 0 0 .7em; }
     .sheet-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .55rem; margin-top: .9rem; }
+    .compare-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: .45rem 1rem; padding: .75rem 1rem; background: var(--studio-card);
+    }
+    .compare-bar p { margin: 0; max-width: 40ch; color: var(--studio-muted); font-size: .82rem; }
+    .compare-bar .segments { min-width: 10rem; }
+    .library-demo {
+      position: relative;
+      --library-sheet: color-mix(in oklab, var(--paper), var(--accent) 6%);
+      --library-tonal: color-mix(in oklab, var(--paper), var(--accent) 18%);
+    }
+    .library-demo:has(.library-sheet[open]) { block-size: 38rem; overflow: hidden; }
+    .library-header { margin-block: .75rem 1rem; }
+    .library-header h2 {
+      font: var(--display-weight) calc(var(--scale) * 1.85rem)/1.06 var(--display);
+      letter-spacing: -.045em;
+    }
+    .library-header .summary { margin-top: .3rem; }
+    .library-books { list-style: none; margin: 0; padding: 0; }
+    .library-books li {
+      display: flex; align-items: center; gap: .75rem; padding-block: .55rem;
+      border-bottom: 1px solid color-mix(in oklab, var(--paper), var(--ink) 12%);
+    }
+    .library-cover {
+      --cover-shade: var(--accent);
+      width: 2.65rem; min-height: 3.5rem; flex: none; display: grid; place-items: center;
+      border-radius: .22rem .47rem .47rem .22rem;
+      background: color-mix(in oklab, var(--library-tonal), var(--cover-shade) 22%);
+      color: var(--ink); box-shadow: inset .22rem 0 color-mix(in oklab, var(--cover-shade), transparent 35%);
+      font: 500 1.25rem var(--serif);
+    }
+    .library-books li:nth-child(3n + 2) .library-cover { --cover-shade: #987153; }
+    .library-books li:nth-child(3n + 3) .library-cover { --cover-shade: #687d91; }
+    .library-books strong { display: block; font-size: calc(var(--scale) * .95rem); line-height: 1.2; }
+    .library-books .summary { margin-top: .18rem; }
+    .library-empty { background: var(--surface); border-radius: var(--component-radius); padding: 1rem; }
+    .library-empty .scene-button { margin-top: .65rem; }
+    .library-scrim { position: absolute; inset: 0; background: #10161066; }
+    .library-sheet[open] {
+      display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 0;
+      position: absolute; inset: auto 0 0; width: 100%; max-width: none; max-height: 100%;
+      margin: 0; padding: 0; border: 0; border-radius: 1.75rem 1.75rem 0 0;
+      background: var(--library-sheet); overflow: hidden; box-shadow: none;
+    }
+    .preview[data-motion='off'] .library-sheet[open] { animation: none; }
+    .preview[data-theme='dark'] .library-sheet[open] { border-top: 1px solid var(--line); }
+    .library-sheet-header {
+      display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+      padding: .7rem .95rem .3rem;
+    }
+    .library-sheet-header h3 { margin: 0; }
+    .library-close {
+      width: 3rem; min-height: 3rem; flex: none; display: grid; place-items: center;
+      margin-inline-end: -.38rem; border: 0; border-radius: 50%; background: transparent; color: var(--muted);
+    }
+    .library-close:hover { background: var(--library-tonal); }
+    .library-close svg { width: 1.2rem; height: 1.2rem; }
+    .library-sheet-body { overflow: auto; overscroll-behavior: contain; padding: .25rem .95rem .6rem; }
+    .library-sheet fieldset { margin: 0 0 .95rem; padding: 0; border: none; min-inline-size: 0; }
+    .library-sheet legend { padding: 0; font-weight: 700; font-size: calc(var(--scale) * .83rem); }
+    .genre-choices { display: flex; flex-wrap: wrap; gap: .38rem; margin-top: .45rem; }
+    .genre-choices button {
+      min-height: 3rem; max-width: 100%; display: inline-flex; gap: .4rem; align-items: center; justify-content: center;
+      padding: .36em .77em; border: 1px solid transparent; border-radius: var(--component-radius);
+      color: var(--ink); background: var(--library-tonal);
+      font-size: calc(var(--scale) * .83rem); font-weight: 700; line-height: 1.15; overflow-wrap: anywhere;
+    }
+    .genre-choices button::before {
+      content: ''; flex: none; width: .58rem; height: .33rem; transform: translateY(-.08rem) rotate(-45deg);
+      border: solid currentColor; border-width: 0 0 .12rem .12rem;
+    }
+    .genre-choices button[aria-pressed='false']::before { display: none; }
+    .genre-choices button[aria-pressed='true'] { border-radius: 999px; background: var(--accent); color: var(--on-accent); }
+    .genre-choices button:hover { border-color: var(--accent); }
+    .library-switch {
+      display: flex; align-items: center; gap: .65rem; width: 100%; min-height: 3.5rem;
+      padding: .53rem .65rem; border: 1px solid transparent; border-radius: var(--component-radius);
+      background: var(--library-tonal); color: var(--ink); text-align: start;
+    }
+    .library-switch:hover { border-color: var(--accent); }
+    .library-download {
+      width: 2rem; height: 2rem; flex: none; border-radius: .7rem; display: grid; place-items: center;
+      background: var(--library-sheet); color: var(--accent);
+    }
+    .library-download svg { width: 1.1rem; height: 1.1rem; }
+    .library-switch-copy { flex: 1; }
+    .library-switch-copy strong { display: block; font-size: calc(var(--scale) * .83rem); line-height: 1.2; overflow-wrap: break-word; }
+    .library-switch-copy .summary { display: block; margin-top: .12rem; font-size: calc(var(--scale) * .72rem); }
+    .library-switch-track {
+      display: flex; align-items: center; flex: none; width: 2.65rem; height: 1.58rem; padding: .16rem;
+      border-radius: 1rem; border: 1px solid var(--muted); background: var(--surface); color: var(--muted);
+    }
+    .library-switch-track::after { content: ''; width: .94rem; height: .94rem; border-radius: 50%; background: currentColor; }
+    .library-switch[aria-checked='true'] .library-switch-track {
+      justify-content: flex-end; border-color: var(--accent); background: var(--accent); color: var(--on-accent);
+    }
+    .library-actions {
+      display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .5rem;
+      padding: .65rem .95rem .85rem; background: var(--library-sheet);
+    }
+    .library-actions button:first-child { border-radius: var(--component-radius); }
+    .library-actions button { overflow-wrap: anywhere; }
+    .library-actions .primary { min-height: 3.5rem; border-radius: 999px; }
+    .library-actions button:disabled { opacity: .52; cursor: default; box-shadow: none; }
+    .library-demo[data-variant='before'] .library-sheet,
+    .library-demo[data-variant='before'] .library-actions { background: var(--paper); }
+    .library-demo[data-variant='before'] .library-sheet { border-radius: .6rem .6rem 0 0; }
+    .library-demo[data-variant='before'] h3 { font: 600 calc(var(--scale) * 1.15rem)/1.2 system-ui, sans-serif; }
+    .library-demo[data-variant='before'] .genre-choices { gap: .25rem; }
+    .library-demo[data-variant='before'] .genre-choices button {
+      min-height: 2rem; border-radius: .25rem; border-color: var(--line); background: var(--paper); font-weight: 500;
+    }
+    .library-demo[data-variant='before'] .genre-choices button[aria-pressed='true'] {
+      background: var(--library-tonal); border-color: var(--muted); color: var(--ink);
+    }
+    .library-demo[data-variant='before'] .genre-choices button::before,
+    .library-demo[data-variant='before'] .library-download { display: none; }
+    .library-demo[data-variant='before'] .library-switch { min-height: 2.25rem; padding: .15rem 0; background: none; }
+    .library-demo[data-variant='before'] .library-actions button { border-radius: .3rem; min-height: 2.25rem; }
+    .preview[data-large-text='true'] .library-demo[data-variant='after'] .library-actions { grid-template-columns: 1fr; }
+    @container preview (max-width: 17rem) {
+      .library-demo[data-variant='after'] .library-actions { grid-template-columns: 1fr; }
+      .library-download { display: none; }
+    }
+    @container preview (max-width: 19rem) {
+      .preview[data-large-text='true'] .library-download { display: none; }
+    }
+    @media (min-width: 51.01rem) {
+      .preview[data-width='device'] .library-demo:has(.library-sheet[open]) { block-size: 100%; }
+      .preview[data-width='device'] .screen-scroll:has(.library-sheet[open]) { overflow: hidden; }
+    }
     .code-panel { background: var(--studio-card); margin: 1.25rem 0 0; padding: 1.15rem; }
     .code-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6rem; }
     .code-bar h2 { margin: 0; font: 400 1.65rem/1.15 var(--serif); letter-spacing: -.045em; }
@@ -496,7 +627,7 @@
     <main>
       <section class="intro" aria-labelledby="studio-title">
         <h1 id="studio-title">Compose <em>Studio</em></h1>
-        <p>Play music, write a note, or scale a recipe. Tune the Material 3 Expressive theme as you go.</p>
+        <p>Play music, write a note, scale a recipe, or compare two designs for the same filter sheet.</p>
       </section>
       <p class="sr-only" id="controls-help">Changes update the web preview on this page.</p>
       <form class="workspace" id="studio" aria-describedby="controls-help">
@@ -508,7 +639,16 @@
               <label><input class="sr-only" type="radio" name="app" value="vesper" checked><span>Vesper</span></label>
               <label><input class="sr-only" type="radio" name="app" value="daybook"><span>Daybook</span></label>
               <label><input class="sr-only" type="radio" name="app" value="mise"><span>Mise</span></label>
+              <label><input class="sr-only" type="radio" name="app" value="compare"><span>Compare</span></label>
             </fieldset>
+          </div>
+          <div class="compare-bar" id="compare-bar" hidden>
+            <fieldset class="segments">
+              <legend class="sr-only">Filter sheet version</legend>
+              <label><input class="sr-only" type="radio" name="compare" value="before"><span>Before</span></label>
+              <label><input class="sr-only" type="radio" name="compare" value="after" checked><span>After</span></label>
+            </fieldset>
+            <p id="compare-caption"></p>
           </div>
           <div class="canvas">
             <section class="preview" id="preview" aria-label="Vesper app preview" data-theme="dark" data-width="device" data-type="NEO_GEOMETRIC">
@@ -659,6 +799,59 @@
                       <p class="sr-only" id="timer-status" role="status"></p>
                     </div>
                   </section>
+                  <section class="scene library-demo" id="library-demo" data-app="compare" data-variant="after" aria-labelledby="library-title" hidden>
+                    <div id="library-content">
+                      <header class="scene-header library-header">
+                        <div>
+                          <h2 id="library-title">Your library</h2>
+                          <p class="summary" id="library-count" role="status"></p>
+                        </div>
+                        <button class="scene-button" type="button" id="open-library-filters" aria-haspopup="dialog" aria-controls="library-sheet" aria-expanded="false">Filters<span id="library-filter-count" aria-hidden="true"></span></button>
+                      </header>
+                      <ul class="library-books" id="library-books"></ul>
+                      <div class="library-empty" id="library-empty" hidden>
+                        <p>No books match</p>
+                        <button class="scene-button" type="button" id="clear-library-filters">Clear filters</button>
+                      </div>
+                    </div>
+                    <div class="library-scrim" id="library-scrim" aria-hidden="true" hidden></div>
+                    <dialog class="library-sheet" id="library-sheet" aria-labelledby="library-sheet-title">
+                      <header class="library-sheet-header">
+                        <h3 id="library-sheet-title" tabindex="-1">Filter library</h3>
+                        <button class="library-close" type="button" id="close-library-filters" aria-label="Close filters">
+                          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+                        </button>
+                      </header>
+                      <div class="library-sheet-body">
+                        <fieldset>
+                          <legend>Genres</legend>
+                          <div class="genre-choices">
+                            <button type="button" data-genre="fiction" aria-pressed="true">Fiction</button>
+                            <button type="button" data-genre="essays" aria-pressed="true">Essays</button>
+                            <button type="button" data-genre="memoir" aria-pressed="false">Memoir</button>
+                            <button type="button" data-genre="poetry" aria-pressed="false">Poetry</button>
+                            <button type="button" data-genre="history" aria-pressed="false">History</button>
+                            <button type="button" data-genre="design" aria-pressed="false">Design</button>
+                          </div>
+                        </fieldset>
+                        <button class="library-switch" id="library-downloads" type="button" role="switch" aria-checked="true" aria-labelledby="library-downloads-label" aria-describedby="library-downloads-hint">
+                          <span class="library-download" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg>
+                          </span>
+                          <span class="library-switch-copy">
+                            <strong id="library-downloads-label">Downloaded only</strong>
+                            <span class="summary" id="library-downloads-hint">Available offline</span>
+                          </span>
+                          <span class="library-switch-track" aria-hidden="true"></span>
+                        </button>
+                      </div>
+                      <footer class="library-actions">
+                        <button class="scene-button" type="button" id="reset-library-filters">Reset</button>
+                        <button class="scene-button primary" type="button" id="apply-library-filters">Show 6 books</button>
+                        <span class="sr-only" id="library-draft-count" role="status"></span>
+                      </footer>
+                    </dialog>
+                  </section>
                   <div class="app-body">
                     <div class="status-card" id="other-state" hidden>
                       <span class="status-mark" aria-hidden="true"></span>
@@ -745,13 +938,265 @@
         <div class="code-bar">
           <h2 id="code-title">Use this theme in Compose</h2>
         </div>
-        <label for="kotlin-source" class="sr-only">Generated Kotlin theme preset</label>
+        <label id="kotlin-label" for="kotlin-source" class="sr-only">Generated Kotlin theme preset</label>
         <textarea id="kotlin-source" rows="7" readonly spellcheck="false"></textarea>
-        <p class="copy-note">Add the Kotlin starter files to your app, then place your screen inside the theme block. Text size and shape apply to the browser preview.</p>
+        <p class="copy-note" id="kotlin-help">Add the Kotlin starter files to your app, then place your screen inside the theme block. Text size and shape apply to the browser preview.</p>
       </section>
     </main>
     <footer class="footer"><span>Browser simulation of the Compose design kit.</span><a href="https://developer.android.com/develop/ui/compose">Android Compose documentation</a></footer>
   </div>
+  <script type="text/plain" id="library-pattern-source">
+package core.designsystem
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+
+private enum class Genre(val label: String) {
+    Fiction("Fiction"), Essays("Essays"), Memoir("Memoir"), Poetry("Poetry"),
+    History("History"), Design("Design")
+}
+
+private data class LibraryBook(
+    val title: String,
+    val author: String,
+    val genre: Genre,
+    val downloaded: Boolean
+)
+
+private val library = listOf(
+    LibraryBook("Persuasion", "Jane Austen", Genre.Fiction, true),
+    LibraryBook("The Common Reader", "Virginia Woolf", Genre.Essays, true),
+    LibraryBook("The Secret Garden", "Frances Hodgson Burnett", Genre.Fiction, true),
+    LibraryBook("Essays of Elia", "Charles Lamb", Genre.Essays, true),
+    LibraryBook("Silas Marner", "George Eliot", Genre.Fiction, true),
+    LibraryBook("Walden", "Henry David Thoreau", Genre.Essays, true),
+    LibraryBook("Jane Eyre", "Charlotte Brontë", Genre.Fiction, false),
+    LibraryBook("The Story of My Life", "Helen Keller", Genre.Memoir, true),
+    LibraryBook("Leaves of Grass", "Walt Whitman", Genre.Poetry, false),
+    LibraryBook("The Histories", "Herodotus", Genre.History, true),
+    LibraryBook("The Grammar of Ornament", "Owen Jones", Genre.Design, false)
+)
+
+private fun matchingBooks(genres: List<String>, downloadedOnly: Boolean) = library.filter { book ->
+    (genres.isEmpty() || book.genre.name in genres) && (!downloadedOnly || book.downloaded)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun LibraryFiltersPattern(modifier: Modifier = Modifier) {
+    var appliedGenres by rememberSaveable { mutableStateOf(arrayListOf("Fiction", "Essays")) }
+    var appliedDownloaded by rememberSaveable { mutableStateOf(true) }
+    var draftGenres by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
+    var draftDownloaded by rememberSaveable { mutableStateOf(false) }
+    var sheetOpen by rememberSaveable { mutableStateOf(false) }
+    val books = matchingBooks(appliedGenres, appliedDownloaded)
+
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text("Your library", Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
+        Text(bookCount(books.size), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        FilledTonalButton(onClick = {
+            draftGenres = ArrayList(appliedGenres)
+            draftDownloaded = appliedDownloaded
+            sheetOpen = true
+        }) { Text("Filter books") }
+
+        if (books.isEmpty()) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("No books match", style = MaterialTheme.typography.titleMedium)
+                FilledTonalButton(onClick = {
+                    appliedGenres = arrayListOf()
+                    appliedDownloaded = false
+                }) { Text("Clear filters") }
+            }
+        }
+        books.forEachIndexed { index, book ->
+            BookRow(book, index)
+        }
+    }
+
+    if (sheetOpen) {
+        AppModalBottomSheet(onDismissRequest = { sheetOpen = false }) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
+                Column(
+                    Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(bottom = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text("Filter library", Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
+                    Text("Genres", Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Genre.entries.forEach { genre ->
+                            val selected = genre.name in draftGenres
+                            FilterChip(
+                                selected = selected,
+                                onClick = {
+                                    draftGenres = ArrayList(
+                                        if (selected) draftGenres - genre.name else draftGenres + genre.name
+                                    )
+                                },
+                                label = { Text(genre.label) },
+                                modifier = Modifier.heightIn(min = 48.dp),
+                                shape = if (selected) RoundedCornerShape(50) else MaterialTheme.shapes.medium,
+                                leadingIcon = if (selected) {
+                                    { SelectedCheck() }
+                                } else {
+                                    null
+                                }
+                            )
+                        }
+                    }
+                    DownloadedFilter(draftDownloaded) { draftDownloaded = it }
+                }
+
+                FilterActions(
+                    count = matchingBooks(draftGenres, draftDownloaded).size,
+                    onReset = {
+                        draftGenres = arrayListOf()
+                        draftDownloaded = false
+                    },
+                    onApply = {
+                        appliedGenres = ArrayList(draftGenres)
+                        appliedDownloaded = draftDownloaded
+                        sheetOpen = false
+                    }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun BookRow(book: LibraryBook, index: Int) {
+    val colors = MaterialTheme.colorScheme
+    val coverColors = when (index % 3) {
+        0 -> colors.primaryContainer to colors.onPrimaryContainer
+        1 -> colors.secondaryContainer to colors.onSecondaryContainer
+        else -> colors.tertiaryContainer to colors.onTertiaryContainer
+    }
+    Row(
+        Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Surface(
+            modifier = Modifier.size(width = 40.dp, height = 54.dp).clearAndSetSemantics {},
+            shape = MaterialTheme.shapes.small,
+            color = coverColors.first,
+            contentColor = coverColors.second
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Text(book.title.take(1), style = MaterialTheme.typography.titleMedium, maxLines = 1)
+            }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(book.title, style = MaterialTheme.typography.titleMedium)
+            Text(book.author, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun SelectedCheck() {
+    val color = LocalContentColor.current
+    Canvas(Modifier.size(18.dp)) {
+        val start = Offset(size.width * .2f, size.height * .53f)
+        val middle = Offset(size.width * .42f, size.height * .75f)
+        val end = Offset(size.width * .82f, size.height * .29f)
+        drawLine(color, start, middle, strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
+        drawLine(color, middle, end, strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
+    }
+}
+
+@Composable
+private fun DownloadedFilter(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = if (checked) colors.secondaryContainer else colors.surfaceContainerHighest
+    ) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
+                .padding(horizontal = 14.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("Downloaded only", style = MaterialTheme.typography.titleSmall)
+                Text("Available offline", style = MaterialTheme.typography.bodySmall)
+            }
+            Switch(checked = checked, onCheckedChange = null)
+        }
+    }
+}
+
+@Composable
+private fun FilterActions(count: Int, onReset: () -> Unit, onApply: () -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 12.dp)) {
+        val stacked = maxWidth < 320.dp || LocalDensity.current.fontScale >= 1.5f
+        val label = "Show ${bookCount(count)}"
+        if (stacked) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                FilledTonalButton(onClick = onReset, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                    Text("Reset")
+                }
+                Button(onClick = onApply, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                    Text(label, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                }
+            }
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilledTonalButton(onClick = onReset, Modifier.heightIn(min = 48.dp)) {
+                    Text("Reset")
+                }
+                Button(onClick = onApply, Modifier.weight(1f).heightIn(min = 48.dp)) {
+                    Text(label, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                }
+            }
+        }
+    }
+}
+
+private fun bookCount(count: Int) = if (count == 1) "1 book" else "$count books"
+  </script>
   <script>
     const palettes = [
       { id: 'TERRACOTTA_INK', name: 'Terracotta Ink', paper: '#fff8f6', ink: '#1a110f', light: ['#9c4228', '#77574d', '#6b5d2f'], dark: '#ffb5a0' },
@@ -768,7 +1213,8 @@
     const presets = {
       vesper: { name: 'Vesper', palette: 'PLUM_VELVET', theme: 'dark', type: 'NEO_GEOMETRIC' },
       daybook: { name: 'Daybook', palette: 'TERRACOTTA_INK', theme: 'light', type: 'EDITORIAL_SERIF' },
-      mise: { name: 'Mise', palette: 'MATCHA_GROVE', theme: 'light', type: 'GOOGLE_FLEX' }
+      mise: { name: 'Mise', palette: 'MATCHA_GROVE', theme: 'light', type: 'GOOGLE_FLEX' },
+      compare: { name: 'Library', palette: 'MATCHA_GROVE', theme: 'light', type: 'GOOGLE_FLEX' }
     };
     const tracks = [
       { name: 'Blue Hour', artist: 'The Quiet Forms', length: 18, step: .46, notes: [50, 57, 60, 64, 65, 64, 60, 57], color: .24 },
@@ -788,6 +1234,28 @@
       }
     };
     const byId = (id) => document.getElementById(id);
+    const library = [
+      { title: 'Persuasion', author: 'Jane Austen', genre: 'fiction', downloaded: true },
+      { title: 'The Common Reader', author: 'Virginia Woolf', genre: 'essays', downloaded: true },
+      { title: 'The Secret Garden', author: 'Frances Hodgson Burnett', genre: 'fiction', downloaded: true },
+      { title: 'Essays of Elia', author: 'Charles Lamb', genre: 'essays', downloaded: true },
+      { title: 'Silas Marner', author: 'George Eliot', genre: 'fiction', downloaded: true },
+      { title: 'Walden', author: 'Henry David Thoreau', genre: 'essays', downloaded: true },
+      { title: 'Jane Eyre', author: 'Charlotte Brontë', genre: 'fiction', downloaded: false },
+      { title: 'The Story of My Life', author: 'Helen Keller', genre: 'memoir', downloaded: true },
+      { title: 'Leaves of Grass', author: 'Walt Whitman', genre: 'poetry', downloaded: false },
+      { title: 'The Histories', author: 'Herodotus', genre: 'history', downloaded: true },
+      { title: 'The Grammar of Ornament', author: 'Owen Jones', genre: 'design', downloaded: false }
+    ];
+    const defaultLibraryFilters = () => ({ genres: new Set(['fiction', 'essays']), downloaded: true });
+    const emptyLibraryFilters = () => ({ genres: new Set(), downloaded: false });
+    let libraryApplied = defaultLibraryFilters();
+    let libraryDraft = defaultLibraryFilters();
+    let libraryOpen = true;
+    const librarySection = byId('library-demo');
+    const librarySheet = byId('library-sheet');
+    const libraryTrigger = byId('open-library-filters');
+    const genreButtons = [...librarySheet.querySelectorAll('[data-genre]')];
     const studio = byId('studio');
     const preview = byId('preview');
     const scenes = [...preview.querySelectorAll('[data-app]')];
@@ -1328,6 +1796,64 @@
       updateTimer();
     }
 
+    function matchingBooks({ genres, downloaded }) {
+      return library.filter((book) => (!genres.size || genres.has(book.genre)) && (!downloaded || book.downloaded));
+    }
+
+    function bookCount(count) {
+      return count === 1 ? '1 book' : count + ' books';
+    }
+
+    function renderLibrary() {
+      const books = matchingBooks(libraryApplied);
+      const filters = libraryApplied.genres.size + Number(libraryApplied.downloaded);
+      byId('library-filter-count').textContent = filters > 0 ? ' · ' + filters : '';
+      libraryTrigger.setAttribute('aria-label', filters > 0 ? 'Filters, ' + filters + ' active' : 'Filters');
+      byId('library-count').textContent = bookCount(books.length);
+      byId('library-empty').hidden = books.length > 0;
+      byId('library-books').replaceChildren(...books.map(({ title, author }) => {
+        const item = document.createElement('li');
+        const cover = document.createElement('span');
+        const copy = document.createElement('div');
+        const name = document.createElement('strong');
+        const byline = document.createElement('p');
+        cover.className = 'library-cover';
+        cover.setAttribute('aria-hidden', 'true');
+        cover.textContent = title[0];
+        name.textContent = title;
+        byline.className = 'summary';
+        byline.textContent = author;
+        copy.append(name, byline);
+        item.append(cover, copy);
+        return item;
+      }));
+    }
+
+    function renderLibraryDraft(announce = false) {
+      for (const button of genreButtons) {
+        button.setAttribute('aria-pressed', String(libraryDraft.genres.has(button.dataset.genre)));
+      }
+      byId('library-downloads').setAttribute('aria-checked', String(libraryDraft.downloaded));
+      byId('reset-library-filters').disabled = !libraryDraft.genres.size && !libraryDraft.downloaded;
+      const count = matchingBooks(libraryDraft).length;
+      byId('apply-library-filters').textContent = 'Show ' + bookCount(count);
+      byId('library-draft-count').textContent = announce ? bookCount(count) + (count === 1 ? ' matches' : ' match') : '';
+    }
+
+    function syncLibrarySheet() {
+      const visible = libraryOpen && !librarySection.hidden;
+      librarySheet.toggleAttribute('open', visible);
+      byId('library-content').inert = visible;
+      byId('library-scrim').hidden = !visible;
+      libraryTrigger.setAttribute('aria-expanded', String(visible));
+    }
+
+    function closeLibrarySheet() {
+      libraryOpen = false;
+      syncLibrarySheet();
+      libraryTrigger.focus({ preventScroll: true });
+    }
+
     function render() {
       const nextApp = inputs.app.value;
       if (activeApp !== nextApp) {
@@ -1343,12 +1869,14 @@
       const scale = Number(inputs.scale.value);
       const currentState = states[inputs.state.value];
       const name = presets[activeApp].name;
+      const comparing = activeApp === 'compare';
       if ((activeApp !== 'vesper' || currentState) && !audio.paused) audio.pause();
       preview.setAttribute('aria-label', name + ' app preview');
       preview.dataset.theme = inputs.theme.value;
       preview.dataset.width = inputs.width.value;
       preview.dataset.type = inputs.type.value;
       preview.dataset.shape = inputs.shape.value;
+      preview.dataset.largeText = String(scale >= 150);
       renderMotion();
       screenScroll.tabIndex = desktop.matches && inputs.width.value === 'device' ? 0 : -1;
       byId('device-label').textContent = inputs.width.value === 'device' ? 'Pixel 9 display proportions · 1080 × 2424' : 'Responsive canvas · browser preview';
@@ -1362,18 +1890,29 @@
       byId('scale-value').value = scale + '%';
       inputs.scale.setAttribute('aria-valuetext', scale + ' percent');
       for (const scene of scenes) scene.hidden = Boolean(currentState) || scene.dataset.app !== activeApp;
+      byId('compare-bar').hidden = !comparing;
+      librarySection.dataset.variant = inputs.compare.value;
+      byId('compare-caption').textContent = inputs.compare.value === 'after'
+        ? 'Selected chips have checks, tap targets are larger, and actions stack at large text sizes.'
+        : 'The basic sheet packs the same controls into tighter rows and shows selection with color.';
+      syncLibrarySheet();
       byId('other-state').hidden = !currentState;
       if (currentState) {
         byId('state-title').textContent = currentState.title;
         byId('state-description').textContent = currentState.description;
         byId('return-to-content').textContent = currentState.action;
       }
-      source.value = [
+      source.value = comparing ? byId('library-pattern-source').textContent.trim() : [
         'AppExpressiveTheme(', '    preset = AppPalettePreset.' + palette.id + ',',
         '    darkTheme = ' + dark + ',', '    typographyArchetype = AppTypographyArchetype.' + inputs.type.value,
         ') {', '}'
       ].join('\n');
-      copyResult.textContent = 'Kotlin updates with the selected theme.';
+      byId('kotlin-label').textContent = comparing ? 'Library filter pattern Kotlin source' : 'Generated Kotlin theme preset';
+      byId('code-title').textContent = comparing ? 'Library filter pattern' : 'Use this theme in Compose';
+      byId('kotlin-help').textContent = comparing
+        ? 'Add this file alongside the Expressive starter kit, then call LibraryFiltersPattern() inside your theme.'
+        : 'Add the Kotlin starter files to your app, then place your screen inside the theme block. Text size and shape apply to the browser preview.';
+      copyResult.textContent = comparing ? 'The same source runs in the Android catalog.' : 'Kotlin updates with the selected theme.';
     }
 
     function showCollection(view) {
@@ -1547,6 +2086,49 @@
     });
     window.setInterval(() => { if (recipeState().deadline) updateTimer(); }, 250);
 
+    libraryTrigger.addEventListener('click', () => {
+      libraryDraft = { genres: new Set(libraryApplied.genres), downloaded: libraryApplied.downloaded };
+      renderLibraryDraft();
+      libraryOpen = true;
+      if (preview.dataset.width === 'device') screenScroll.scrollTop = 0;
+      syncLibrarySheet();
+      byId('library-sheet-title').focus({ preventScroll: true });
+    });
+    byId('close-library-filters').addEventListener('click', closeLibrarySheet);
+    byId('library-scrim').addEventListener('click', closeLibrarySheet);
+    librarySheet.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeLibrarySheet();
+      }
+    });
+    for (const button of genreButtons) {
+      button.addEventListener('click', () => {
+        const genre = button.dataset.genre;
+        if (libraryDraft.genres.has(genre)) libraryDraft.genres.delete(genre);
+        else libraryDraft.genres.add(genre);
+        renderLibraryDraft(true);
+      });
+    }
+    byId('library-downloads').addEventListener('click', () => {
+      libraryDraft.downloaded = !libraryDraft.downloaded;
+      renderLibraryDraft(true);
+    });
+    byId('reset-library-filters').addEventListener('click', () => {
+      libraryDraft = emptyLibraryFilters();
+      renderLibraryDraft(true);
+    });
+    byId('apply-library-filters').addEventListener('click', () => {
+      libraryApplied = libraryDraft;
+      renderLibrary();
+      closeLibrarySheet();
+    });
+    byId('clear-library-filters').addEventListener('click', () => {
+      libraryApplied = emptyLibraryFilters();
+      renderLibrary();
+      libraryTrigger.focus();
+    });
+
     studio.addEventListener('input', ({ target }) => {
       if (target.name === 'recipe-view') renderRecipe();
       if (!preview.contains(target)) {
@@ -1564,6 +2146,7 @@
       savedStyles.clear();
       activeApp = '';
       inputs.app.value = 'vesper';
+      inputs.compare.value = 'after';
       inputs.width.value = 'device';
       inputs.scale.value = 100;
       inputs.shape.value = 'standard';
@@ -1573,6 +2156,11 @@
       history.length = 0;
       resetSequence(0);
       selectTrack(0);
+      libraryApplied = defaultLibraryFilters();
+      libraryDraft = defaultLibraryFilters();
+      libraryOpen = true;
+      renderLibrary();
+      renderLibraryDraft();
       render();
     });
     byId('return-to-content').addEventListener('click', () => {
@@ -1593,8 +2181,12 @@
 
     cover.style.setProperty('--resting-disc', discPath(4, .75));
     cover.style.setProperty('--playing-disc', discPath(9, 6.5));
-    if (new URLSearchParams(location.search).get('motion') === 'on') inputs.motion.value = 'on';
+    const pageParams = new URLSearchParams(location.search);
+    if (pageParams.get('motion') === 'on') inputs.motion.value = 'on';
+    if (pageParams.get('app') === 'compare') inputs.app.value = 'compare';
     render();
+    renderLibrary();
+    renderLibraryDraft();
     resetSequence(0);
     selectTrack(0);
     renderNotebook();

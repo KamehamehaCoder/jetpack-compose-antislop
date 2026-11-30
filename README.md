@@ -32,6 +32,10 @@ Play music in **Vesper**, write and search notes in **Daybook**, or scale a reci
 
 [Open the live Studio](https://kamehamehacoder.github.io/jetpack-compose-antislop/compose-studio.html) · [Browse the standalone HTML](docs/compose-studio.html)
 
+In **Compare**, try the same library filters in two designs. Change genres, toggle offline books, and move the text-size slider to 200% to see how the redesigned sheet adapts. **Copy Kotlin** gives you the pattern that runs in the Android catalog.
+
+[Open the live comparison](https://kamehamehacoder.github.io/jetpack-compose-antislop/compose-studio.html?app=compare) · [Read the Kotlin pattern](skills/jetpack-compose-antislop/assets/patterns/LibraryFiltersPattern.kt)
+
 ## Run the Android catalog
 
 Open [`android/`](android) in Android Studio or build it with JDK 17 and Android SDK 37.1. The catalog uses the shipped Kotlin sources directly. Try a palette, switch appearances, and open the library filter sheet.
@@ -41,7 +45,7 @@ cd android
 ./gradlew :catalog:assembleExpressiveDebug :catalog:assembleBaselineDebug
 ```
 
-On Windows, use `gradlew.bat`. Choose `expressiveDebug` to run the nine-file kit or `baselineDebug` to run the Material 3 1.4 theme and sheet. The [Android CI workflow](.github/workflows/android-catalog.yml) exercises applying and dismissing filters in light and dark appearances at standard and 200% font scale.
+On Windows, use `gradlew.bat`. Choose `expressiveDebug` to run the nine-file kit and open **Library filter pattern** under **Library**. Choose `baselineDebug` to run the Material 3 1.4 theme and sheet. The [Android CI workflow](.github/workflows/android-catalog.yml) exercises applying and dismissing filters at standard and 200% font scale.
 
 ## See the auditor work
 

@@ -6,11 +6,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -24,6 +29,7 @@ import core.designsystem.AppModalBottomSheet
 import core.designsystem.AppPalettePreset
 import core.designsystem.AppThemeSwatchRow
 import core.designsystem.GroupedItemPosition
+import core.designsystem.LibraryFiltersPattern
 
 @Composable
 internal fun CatalogTheme(dark: Boolean, palette: Int, content: @Composable () -> Unit) {
@@ -62,13 +68,22 @@ internal fun CatalogAppearance(palette: Int, onPaletteChange: (Int) -> Unit, con
 
 @Composable
 internal fun CatalogLibrary(downloaded: Boolean, onFilters: () -> Unit) {
+    var showPattern by rememberSaveable { mutableStateOf(false) }
     AppGroupedListSection(title = "Library") {
         AppGroupedListItem(
             title = "Filters",
             subtitle = if (downloaded) "Downloaded titles" else "All titles",
-            position = GroupedItemPosition.SINGLE,
+            position = GroupedItemPosition.TOP,
             onClick = onFilters
         )
+        AppGroupedListItem(
+            title = if (showPattern) "Hide library filter pattern" else "Library filter pattern",
+            position = GroupedItemPosition.BOTTOM,
+            onClick = { showPattern = !showPattern }
+        )
+    }
+    if (showPattern) {
+        LibraryFiltersPattern(Modifier.padding(top = 16.dp))
     }
 }
 

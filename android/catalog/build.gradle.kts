@@ -30,6 +30,7 @@ android {
     val starterKit = "../../skills/jetpack-compose-antislop/assets"
     sourceSets {
         getByName("expressive").kotlin.directories.add("$starterKit/designsystem")
+        getByName("expressive").kotlin.directories.add("$starterKit/patterns")
         getByName("baseline").kotlin.directories.add("$starterKit/designsystem-m3-14")
     }
 }
