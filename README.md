@@ -8,27 +8,29 @@
 
 **Give your coding agent a design system for Jetpack Compose.** Get a Material 3 Expressive starter kit, practical Android UI guidance, and a zero-dependency Python auditor for reviewing the code it generates.
 
-[Quick start](#quick-start) · [Compose Studio](#try-compose-studio) · [Android catalog](#run-the-android-catalog) · [Auditor](#see-the-auditor-work) · [Design kit](#design-kit)
+[Quick start](#quick-start) · [Try Compose Studio](https://kamehamehacoder.github.io/jetpack-compose-antislop/compose-studio.html) · [Android catalog](#run-the-android-catalog) · [Auditor](#see-the-auditor-work) · [Release notes](CHANGELOG.md)
 
 ## Quick start
 
-From your Android project, install the skill with the Skills CLI. The CLI requires Node.js 22.20 or later and supports agents including Codex, Claude Code, Cursor, Antigravity, and Gemini CLI. [Skills CLI documentation](https://github.com/vercel-labs/skills#install-a-skill)
+From the root of your Android project, install the skill with Node.js 22.20 or later.
 
 ```sh
 npx skills add KamehamehaCoder/jetpack-compose-antislop --skill jetpack-compose-antislop
 ```
 
-You can also copy [`skills/jetpack-compose-antislop/`](skills/jetpack-compose-antislop) into your agent's project skill directory, such as `.agents/skills/` for Codex or `.claude/skills/` for Claude Code.
-
-Try this prompt in your Android project.
+Ask your agent to build and audit a screen.
 
 > Build a Compose settings screen with grouped rows, a theme picker, and a filter sheet. Use the shared design kit and audit the changed Kotlin files before handing it back.
+
+The [before-and-after example](#see-the-auditor-work) shows what the auditor reports. Use the [pinned workflow](#add-it-to-a-github-actions-workflow) to run the same audit on pull requests.
+
+You can also copy [`skills/jetpack-compose-antislop/`](skills/jetpack-compose-antislop) into your agent's project skill directory, such as `.agents/skills/` for Codex or `.claude/skills/`. [Skills CLI documentation](https://github.com/vercel-labs/skills#install-a-skill)
 
 ## Try Compose Studio
 
 Play music in **Vesper**, write and search notes in **Daybook**, or scale a recipe and run a timer in **Mise**. The standalone browser playground lets you change the palette, appearance, typography, shape, and text size, then copy a Kotlin theme preset.
 
-**[Open Compose Studio](https://kamehamehacoder.github.io/jetpack-compose-antislop/compose-studio.html)** · [Browse the standalone HTML](docs/compose-studio.html)
+[Open the live Studio](https://kamehamehacoder.github.io/jetpack-compose-antislop/compose-studio.html) · [Browse the standalone HTML](docs/compose-studio.html)
 
 ## Run the Android catalog
 
@@ -63,16 +65,32 @@ The auditor checks Material API migrations, sheet insets and nested scroll, View
 
 ### Add it to a GitHub Actions workflow
 
-Run this step after checking out your Android repository. Pin a reviewed commit SHA for production workflows.
+Save this workflow as `.github/workflows/compose-audit.yml` in your Android repository. Adjust `path` if your app module lives elsewhere.
 
 ```yaml
-- uses: KamehamehaCoder/jetpack-compose-antislop@main
-  with:
-    path: app/src/main
-    fail-on-warning: 'true'
+name: Compose audit
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: KamehamehaCoder/jetpack-compose-antislop@v1.0.0
+        with:
+          path: app/src/main
+          fail-on-warning: 'true'
 ```
 
-The action reports file and line annotations. Set `material3: '1.4.0'` for the baseline. When a finding has a deliberate exception, put `// antislop-ignore: RULE_ID -- reason` on its line or directly above it. Malformed suppressions are errors, and unused suppressions are warnings.
+The action adds file and line annotations to pull requests. Set `material3: '1.4.0'` for the baseline. For production workflows, you can pin the full SHA of the [tagged commit](https://github.com/KamehamehaCoder/jetpack-compose-antislop/commit/v1.0.0).
+
+For a deliberate exception, put `// antislop-ignore: RULE_ID -- reason` on the finding's line or directly above it. Malformed suppressions are errors, and unused suppressions are warnings.
 
 ## Design kit
 
