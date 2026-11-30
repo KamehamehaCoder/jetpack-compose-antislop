@@ -8,7 +8,7 @@
 
 **Give your coding agent a design system for Jetpack Compose.** Get a Material 3 Expressive starter kit, practical Android UI guidance, and a zero-dependency Python auditor for reviewing the code it generates.
 
-[Quick start](#quick-start) · [Compose Studio](#try-compose-studio) · [Auditor](#see-the-auditor-work) · [Design kit](#design-kit) · [Review checklist](skills/jetpack-compose-antislop/references/quality-and-verification.md)
+[Quick start](#quick-start) · [Compose Studio](#try-compose-studio) · [Android catalog](#run-the-android-catalog) · [Auditor](#see-the-auditor-work) · [Design kit](#design-kit)
 
 ## Quick start
 
@@ -28,18 +28,29 @@ Try this prompt in your Android project.
 
 Play music in **Vesper**, write and search notes in **Daybook**, or scale a recipe and run a timer in **Mise**. The standalone browser playground lets you change the palette, appearance, typography, shape, and text size, then copy a Kotlin theme preset.
 
-Use **Download raw file** on the [playground file](docs/compose-studio.html) to run it offline. The CSS frame uses the [Pixel 9 display proportions](https://support.google.com/pixelphone/answer/7158570).
+**[Open Compose Studio](https://kamehamehacoder.github.io/jetpack-compose-antislop/compose-studio.html)** · [Browse the standalone HTML](docs/compose-studio.html)
 
-To run it on GitHub, create a codespace and open the forwarded **Compose Studio** port. Codespaces usage applies. [Open in GitHub Codespaces](https://codespaces.new/KamehamehaCoder/jetpack-compose-antislop/tree/main)
+## Run the Android catalog
+
+Open [`android/`](android) in Android Studio or build it with JDK 17 and Android SDK 37.1. The catalog uses the shipped Kotlin sources directly. Try a palette, switch appearances, and open the library filter sheet.
+
+```sh
+cd android
+./gradlew :catalog:assembleExpressiveDebug :catalog:assembleBaselineDebug
+```
+
+On Windows, use `gradlew.bat`. Choose `expressiveDebug` to run the nine-file kit or `baselineDebug` to run the Material 3 1.4 theme and sheet. The [Android CI workflow](.github/workflows/android-catalog.yml) exercises applying and dismissing filters in light and dark appearances at standard and 200% font scale.
 
 ## See the auditor work
 
-The same screen's [before](examples/audit/Before.kt) and [after](examples/audit/After.kt) source demonstrate a Material 2 import and an emoji in UI text. The animation records output from the included CLI against those two files.
+Compare the same library filter flow [before](examples/audit/Before.kt) and [after](examples/audit/After.kt). The auditor finds a Material 2 import, a fixed-height button, and a sheet that bypasses the shared inset and scroll handling. The revised screen uses Material 3 typography, a control that can grow, and the shared sheet.
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/audit-demo.png">
-  <img alt="Auditor output. Before.kt triggers M2_IMPORT and UI_EMOJI_BANNED. After.kt passes with zero findings." src="./docs/audit-demo.gif" width="960">
-</picture>
+```sh
+python3 skills/jetpack-compose-antislop/scripts/audit_compose.py examples/audit/Before.kt
+python3 skills/jetpack-compose-antislop/scripts/audit_compose.py examples/audit/After.kt --fail-on-warning
+```
+
+The first command exits with two errors and one warning. The second passes with zero findings.
 
 Run it on your own Kotlin source. The auditor requires Python 3.8 or newer.
 
@@ -49,6 +60,19 @@ python3 skills/jetpack-compose-antislop/scripts/audit_compose.py app/src/main/ja
 ```
 
 The auditor checks Material API migrations, sheet insets and nested scroll, ViewModels in `*Screen.kt`, data-layer imports in composables, fixed-height text controls, and excessive expressive shape use. By default, errors return exit code `1`. `--fail-on-warning` makes warnings fail CI as well.
+
+### Add it to a GitHub Actions workflow
+
+Run this step after checking out your Android repository. Pin a reviewed commit SHA for production workflows.
+
+```yaml
+- uses: KamehamehaCoder/jetpack-compose-antislop@main
+  with:
+    path: app/src/main
+    fail-on-warning: 'true'
+```
+
+The action reports file and line annotations. Set `material3: '1.4.0'` for the baseline. When a finding has a deliberate exception, put `// antislop-ignore: RULE_ID -- reason` on its line or directly above it. Malformed suppressions are errors, and unused suppressions are warnings.
 
 ## Design kit
 
@@ -67,6 +91,8 @@ The [nine starter files](skills/jetpack-compose-antislop/assets/designsystem) ta
 | `AppNavigationTransitions.kt` | Shared-axis and fade-through transitions built from the theme's motion scheme |
 
 Start with `AppExpressiveTheme` for a new app, or use the components with your existing expressive theme. The typography presets use system fallbacks until you provide your own licensed font resources.
+
+For existing apps on Material 3 1.4, use the [baseline theme and sheet](skills/jetpack-compose-antislop/references/material3-14-fallback.md).
 
 For the design rationale behind the palette, typography, and shape choices, see the [design notes](docs/design-notes.md). Integration guidance for individual tasks lives in the [skill references](skills/jetpack-compose-antislop/references).
 

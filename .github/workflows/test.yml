@@ -27,4 +27,12 @@ jobs:
       - name: Run auditor tests
         run: python -m unittest discover -s tests -v
       - name: Audit the starter kit
-        run: python skills/jetpack-compose-antislop/scripts/audit_compose.py skills/jetpack-compose-antislop/assets/designsystem --fail-on-warning
+        uses: ./
+        with:
+          path: skills/jetpack-compose-antislop/assets/designsystem
+          fail-on-warning: 'true'
+          python-version: ${{ matrix.python }}
+      - name: Audit the Material 3 1.4 kit
+        run: python skills/jetpack-compose-antislop/scripts/audit_compose.py skills/jetpack-compose-antislop/assets/designsystem-m3-14 --material3 1.4.0 --fail-on-warning
+      - name: Audit the Android catalog
+        run: python skills/jetpack-compose-antislop/scripts/audit_compose.py android/catalog/src --fail-on-warning

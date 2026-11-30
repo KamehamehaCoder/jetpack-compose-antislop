@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -129,4 +130,52 @@ val c = MaterialShapes.Pill
         after, _ = self.audit(ROOT / "examples" / "audit" / "After.kt", "--fail-on-warning")
         self.assertEqual(before, 1)
         self.assertEqual(after, 0)
-        self.assertEqual(payload["summary"], {"ERROR": 2, "WARN": 0, "INFO": 0})
+        self.assertEqual(payload["summary"], {"ERROR": 2, "WARN": 1, "INFO": 0})
+        self.assertEqual({finding["rule"] for finding in payload["findings"]}, {
+            "M2_IMPORT", "FIXED_TEXT_CONTAINER_HEIGHT", "UNPROTECTED_BOTTOM_SHEET",
+        })
+
+    def test_ignores_apply_only_to_one_rule_and_one_line(self):
+        source = '''// antislop-ignore: HARDCODED_TWEEN -- Synchronize with the platform animation.
+val motion = tween(300); val color = Color.Red
+val other = tween(500)
+val playback = tween(100) // antislop-ignore: HARDCODED_TWEEN -- Match the audio cue.
+val text = "// antislop-ignore: HARDCODED_TWEEN -- Not a Kotlin comment"
+'''
+        self.assertEqual(self.findings("Motion.kt", source), [
+            ("HARDCODED_RAW_COLOR", 2), ("HARDCODED_TWEEN", 3),
+        ])
+
+    def test_invalid_and_unused_ignores_are_reported(self):
+        source = '''// antislop-ignore: NOT_A_RULE -- Typo.
+val motion = tween(300) // antislop-ignore: HARDCODED_TWEEN
+// antislop-ignore: HARDCODED_TWEEN -- Old exemption.
+val duration = 100
+'''
+        self.assertEqual(self.findings("Motion.kt", source), [
+            ("INVALID_IGNORE", 1), ("HARDCODED_TWEEN", 2),
+            ("INVALID_IGNORE", 2), ("UNUSED_IGNORE", 3),
+        ])
+
+    def test_material3_14_accepts_the_baseline_and_rejects_the_new_sheet_state(self):
+        baseline = SKILL / "assets" / "designsystem-m3-14"
+        code, payload = self.audit(baseline, "--material3", "1.4.0", "--fail-on-warning")
+        self.assertEqual(code, 0)
+        self.assertEqual(payload["findings"], [])
+        source = self.fixture("Sheet.kt", "val sheet = rememberBottomSheetState()\n")
+        code, payload = self.audit(source, "--material3", "1.4.0")
+        self.assertEqual(code, 1)
+        self.assertEqual([item["rule"] for item in payload["findings"]], ["MATERIAL3_VERSION_MISMATCH"])
+        self.assertEqual(self.audit(source)[1]["findings"], [])
+
+    def test_github_annotations_have_relative_escaped_paths(self):
+        source = self.fixture("ui/Filter, 100%.kt", "val color = Color.Red\n")
+        result = subprocess.run(
+            [sys.executable, str(AUDITOR), str(source), "--format", "github", "--fail-on-warning"],
+            capture_output=True, text=True, check=False,
+            env={**os.environ, "GITHUB_WORKSPACE": str(self.root)},
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertTrue(result.stdout.startswith(
+            "::warning file=ui/Filter%2C 100%25.kt,line=1,title=HARDCODED_RAW_COLOR::"
+        ), result.stdout)

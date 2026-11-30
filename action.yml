@@ -1,0 +1,36 @@
+name: Audit Jetpack Compose
+description: Report Compose UI findings as GitHub Actions annotations.
+inputs:
+  path:
+    description: Kotlin file or directory in the checked-out project.
+    required: true
+  fail-on-warning:
+    description: Fail the check when warnings are present.
+    default: 'false'
+  material3:
+    description: Stable Material 3 version used by the project.
+    default: '1.5.0'
+  python-version:
+    description: Python version to run the auditor with.
+    default: '3.13'
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v6
+      with:
+        python-version: ${{ inputs.python-version }}
+    - name: Audit Kotlin
+      shell: bash
+      env:
+        AUDIT_SOURCE: ${{ inputs.path }}
+        AUDIT_STRICT: ${{ inputs.fail-on-warning }}
+        AUDIT_MATERIAL3: ${{ inputs.material3 }}
+      run: |
+        flags=()
+        case "$AUDIT_STRICT" in
+          true) flags+=(--fail-on-warning) ;;
+          false) ;;
+          *) echo "fail-on-warning must be true or false." >&2; exit 2 ;;
+        esac
+        python "$GITHUB_ACTION_PATH/skills/jetpack-compose-antislop/scripts/audit_compose.py" \
+          --format github --material3 "$AUDIT_MATERIAL3" "${flags[@]}" -- "$AUDIT_SOURCE"

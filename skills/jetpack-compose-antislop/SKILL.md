@@ -14,7 +14,7 @@ Build cohesive Android UI from the app's shared theme, spacing, shapes, and comp
 
 ## Pre-flight workflow
 
-1. Inspect the destination module and its version catalog. The starter kit targets Material 3 `1.5.0` and Compose BOM `2026.11.01` or compatible newer versions. Confirm compatibility before using new APIs in an existing app.
+1. Inspect the destination module and version catalog for its resolved Material 3 version. The expressive kit targets Material 3 `1.5.0` and Compose BOM `2026.11.01` or compatible newer versions. For Material 3 `1.4.x`, use the [baseline theme and sheet](references/material3-14-fallback.md). If the version is unclear, check the resolved Gradle dependency before choosing APIs.
 2. Start with the app's existing design system. Extend its tokens and shared components before introducing new ones.
 3. Load the reference relevant to the change.
 
@@ -30,7 +30,7 @@ Build cohesive Android UI from the app's shared theme, spacing, shapes, and comp
    | UI acceptance checks, accessibility, screenshots, or performance evidence | [Android UI review checklist](references/quality-and-verification.md) |
 
 4. When scaffolding starter files from `assets/designsystem/`, always read `namespace` from the project's `build.gradle.kts` and replace `package core.designsystem` with `<namespace>.core.designsystem`.
-5. Run `python3 scripts/audit_compose.py <src-dir> --fail-on-warning` using the script in this skill directory. Review findings in context.
+5. Run `python3 scripts/audit_compose.py <src-dir> --fail-on-warning` using the script in this skill directory. Add `--material3 1.4.0` when auditing the baseline. Review findings in context.
 
 ## UI guardrails
 

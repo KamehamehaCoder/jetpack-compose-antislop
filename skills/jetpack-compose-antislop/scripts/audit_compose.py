@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from bisect import bisect_right
@@ -125,6 +126,17 @@ MODIFIER_ARGUMENT_RE = re.compile(r"\s*modifier\s*=")
 FIXED_HEIGHT_RE = re.compile(r"\.\s*height\s*\(")
 MATERIAL_SHAPE_RE = re.compile(r"\bMaterialShapes\s*\.\s*\w+")
 ARGUMENT_DELIMITER_RE = re.compile(r"[()\[\]{},]")
+IGNORE_RE = re.compile(r"//\s*antislop-ignore\s*:\s*([A-Z][A-Z_0-9]*)\s+--\s+(\S.*)")
+RULE_IDS = {rule for rule, _, _, _ in LINE_RULES} | {
+    "UI_EMOJI_BANNED", "DATA_LAYER_IN_UI", "VIEWMODEL_IN_STATELESS_SCREEN",
+    "UNPROTECTED_BOTTOM_SHEET", "FIXED_TEXT_CONTAINER_HEIGHT", "ABSTRACT_SHAPE_OVERUSE",
+    "MATERIAL3_VERSION_MISMATCH",
+}
+MATERIAL3_15_RULES = {
+    "DEPRECATED_SPLIT_BUTTON", "RENAMED_TONAL_TOGGLE", "DEPRECATED_MODAL_SHEET_STATE",
+    "LEGACY_MATERIAL_THEME",
+}
+UNSUPPORTED_SHEET_STATE_RE = re.compile(r"\brememberBottomSheetState\s*\(")
 
 
 def _block_end(source: str, start: int) -> int:
@@ -136,20 +148,23 @@ def _block_end(source: str, start: int) -> int:
     return len(source)
 
 
-def _code_and_strings(source: str) -> tuple[str, list[tuple[int, str]]]:
+def _tokenize(source: str) -> tuple[str, list[tuple[int, str]], list[tuple[int, str]]]:
     """Replace non-code with spaces while preserving line and character offsets."""
     parts = []
     strings = []
+    comments = []
     cursor = 0
     while match := KOTLIN_TOKEN_RE.search(source, cursor):
         parts.append(source[cursor:match.start()])
         end = _block_end(source, match.end()) if match.lastgroup == "block" else match.end()
         if match.lastgroup == "string":
             strings.append((match.start(), match.group()))
+        elif match.lastgroup == "comment":
+            comments.append((match.start(), match.group()))
         parts.append(re.sub(r"[^\n]", " ", source[match.start():end]))
         cursor = end
     parts.append(source[cursor:])
-    return "".join(parts), strings
+    return "".join(parts), strings, comments
 
 
 def _arguments(code: str, start: int):
@@ -170,14 +185,14 @@ def _arguments(code: str, start: int):
             depth -= 1
 
 
-def scan_file(file_path: Path) -> list[dict]:
+def scan_file(file_path: Path, material3: tuple[int, int, int] = (1, 5, 0)) -> list[dict]:
     try:
         source = file_path.read_text(encoding="utf-8", errors="replace")
     except OSError:
         return []
 
     findings = []
-    code, strings = _code_and_strings(source)
+    code, strings, comments = _tokenize(source)
     newline_offsets = [match.start() for match in re.finditer("\n", source)]
     design_system = "designsystem" in file_path.parts
     exempt_colors = file_path.name in COLOR_EXEMPT_FILES or (
@@ -192,6 +207,23 @@ def scan_file(file_path: Path) -> list[dict]:
     def report(line: int, rule: str, severity: str, message: str) -> None:
         findings.append(dict(file=str(file_path), line=line, rule=rule, severity=severity, message=message))
 
+    suppressions = {}
+    for offset, comment in comments:
+        if not re.match(r"//\s*antislop-ignore\b", comment):
+            continue
+        number = line_at(offset)
+        directive = IGNORE_RE.fullmatch(comment)
+        if directive is None or directive[1] not in RULE_IDS:
+            report(number, "INVALID_IGNORE", "ERROR", "Use // antislop-ignore: RULE_ID -- reason with a known rule.")
+            continue
+        line_start = newline_offsets[number - 2] + 1 if number > 1 else 0
+        target = number + int(not source[line_start:offset].strip())
+        key = (target, directive[1])
+        if key in suppressions:
+            report(number, "INVALID_IGNORE", "ERROR", "This rule is already suppressed on the targeted line.")
+            continue
+        suppressions[key] = number
+
     emoji_lines = set()
     for start, literal in strings:
         emoji_lines.update(line_at(start + match.start()) for match in EMOJI_RE.finditer(literal))
@@ -199,7 +231,12 @@ def scan_file(file_path: Path) -> list[dict]:
         report(line, "UI_EMOJI_BANNED", "ERROR", "Use a Material Symbols icon in place of Unicode emoji.")
 
     for number, line in enumerate(code.splitlines(), start=1):
+        if material3 < (1, 5, 0) and UNSUPPORTED_SHEET_STATE_RE.search(line):
+            report(number, "MATERIAL3_VERSION_MISMATCH", "ERROR",
+                   "rememberBottomSheetState requires Material 3 1.5. Use the baseline sheet wrapper.")
         for rule_id, severity, pattern, message in LINE_RULES:
+            if material3 < (1, 5, 0) and rule_id in MATERIAL3_15_RULES:
+                continue
             if not (exempt_colors and rule_id in COLOR_RULES) and pattern.search(line):
                 report(number, rule_id, severity, message)
         if composable_file and DATA_IMPORT_RE.search(line):
@@ -227,13 +264,55 @@ def scan_file(file_path: Path) -> list[dict]:
         report(line_at(shape_uses[2].start()), "ABSTRACT_SHAPE_OVERUSE", "WARN",
                "Reserve expressive shapes for a focal element and an optional functional control.")
 
-    return sorted(findings, key=lambda item: (item["line"], item["rule"]))
+    visible = []
+    used = set()
+    for item in findings:
+        key = (item["line"], item["rule"])
+        if key in suppressions:
+            used.add(key)
+        else:
+            visible.append(item)
+    for key in suppressions.keys() - used:
+        visible.append(dict(file=str(file_path), line=suppressions[key], rule="UNUSED_IGNORE",
+                            severity="WARN", message=f"No {key[1]} finding on the targeted line."))
+    return sorted(visible, key=lambda item: (item["line"], item["rule"]))
+
+
+def _material3_version(value: str) -> tuple[int, int, int]:
+    match = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", value)
+    if match is None:
+        raise argparse.ArgumentTypeError("expected a stable Material 3 version such as 1.4.0")
+    return tuple(int(part) for part in match.groups())
+
+
+def _annotation_escape(value: str, property_value: bool = False) -> str:
+    value = value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+    return value.replace(",", "%2C").replace(":", "%3A") if property_value else value
+
+
+def _print_annotations(findings: list[dict]) -> None:
+    workspace = Path(os.environ.get("GITHUB_WORKSPACE") or Path.cwd()).resolve()
+    levels = {"ERROR": "error", "WARN": "warning", "INFO": "notice"}
+    for item in findings:
+        path = Path(item["file"]).resolve()
+        try:
+            path = path.relative_to(workspace)
+        except ValueError:
+            pass
+        file_name = _annotation_escape(path.as_posix(), property_value=True)
+        message = _annotation_escape(item["message"])
+        print(f"::{levels[item['severity']]} file={file_name},line={item['line']},title={item['rule']}::{message}")
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Audit Kotlin sources for Compose UI issues.")
     parser.add_argument("source", nargs="?", default=Path("."), type=Path, help="Kotlin file or directory")
-    parser.add_argument("--json", action="store_true", help="Emit a JSON summary and findings")
+    formats = parser.add_mutually_exclusive_group()
+    formats.add_argument("--format", dest="output_format", choices=("text", "json", "github"), default="text")
+    formats.add_argument("--json", dest="output_format", action="store_const", const="json",
+                         help="Emit a JSON summary and findings")
+    parser.add_argument("--material3", type=_material3_version, default=(1, 5, 0), metavar="VERSION",
+                        help="Audit for a stable Material 3 version (default: 1.5.0)")
     parser.add_argument("--fail-on-warning", action="store_true", help="Return status 1 for warnings as well as errors")
     args = parser.parse_args(argv)
     target = args.source
@@ -245,13 +324,17 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     kt_files = [target] if target.is_file() else sorted(target.rglob("*.kt"))
-    findings = [finding for path in kt_files if IGNORED_DIRS.isdisjoint(path.parts) for finding in scan_file(path)]
+    findings = [finding for path in kt_files if IGNORED_DIRS.isdisjoint(path.parts)
+                for finding in scan_file(path, args.material3)]
     counts = {"ERROR": 0, "WARN": 0, "INFO": 0}
     for item in findings:
         counts[item["severity"]] += 1
 
-    if args.json:
+    if args.output_format == "json":
         print(json.dumps(dict(summary=counts, findings=findings), indent=2))
+    elif args.output_format == "github":
+        _print_annotations(findings)
+        print(f"Compose audit: {counts['ERROR']} error(s), {counts['WARN']} warning(s), {counts['INFO']} info.")
     elif findings:
         for item in findings:
             print(f"[{item['severity']}] {item['file']}:{item['line']} ({item['rule']}) -> {item['message']}")
