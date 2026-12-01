@@ -240,13 +240,41 @@
       overflow-wrap: anywhere;
     }
     .numeric { font-variant-numeric: tabular-nums; }
-    .scrubber { --seek-thumb: .85rem; height: 2.9rem; position: relative; display: grid; align-items: center; }
-    .wave { display: block; width: calc(100% - var(--seek-thumb)); height: 2rem; margin-inline: auto; overflow: visible; pointer-events: none; }
-    .wave use { fill: none; stroke: color-mix(in oklab, var(--line), var(--ink) 33%); stroke-width: 3.6px; stroke-linecap: round; }
-    .wave .wave-played { stroke: var(--accent); }
+    .scrubber { --seek-thumb: .75rem; --seek-progress: 0%; --seek-gap: .4375rem; height: 3rem; position: relative; }
+    .seek-rail { position: absolute; inset: 0 calc(var(--seek-thumb) / 2); pointer-events: none; }
+    .seek-rest, .seek-played { position: absolute; top: 50%; }
+    .seek-rest {
+      inset-inline: min(100%, calc(var(--seek-progress) + var(--seek-gap))) 0;
+      height: .1875rem; transform: translateY(-50%); border-radius: 1rem;
+      background: color-mix(in oklab, var(--line), var(--ink) 25%);
+    }
+    .seek-played {
+      inset-inline: 0 max(0%, calc(100% - var(--seek-progress) + var(--seek-gap)));
+      height: 16px; transform: translateY(-50%); overflow: hidden; container: played-rail / inline-size;
+    }
+    .seek-line { position: absolute; inset: calc(50% - .09375rem) 0; border-radius: 1rem; background: var(--accent); }
+    .seek-wave { display: block; width: calc(100% + 26px); height: 100%; opacity: 0; transform: scaleY(.15); }
+    .seek-wave path { fill: none; stroke: var(--accent); stroke-width: 3.5; stroke-linecap: round; }
+    .preview[data-motion='on'] .seek-line { transition: opacity 120ms ease; }
+    .preview[data-motion='on'] .seek-wave {
+      transition: opacity 120ms ease, transform 160ms ease-out;
+      animation: seek-curl 1.3s linear infinite paused;
+    }
+    @container played-rail (min-width: 16px) {
+      .preview[data-motion='on'] .scrubber[data-waving='true']:not([data-scrubbing]) .seek-line { opacity: 0; }
+      .preview[data-motion='on'] .scrubber[data-waving='true']:not([data-scrubbing]) .seek-wave {
+        opacity: 1; transform: scaleY(1); animation-play-state: running;
+      }
+    }
+    @keyframes seek-curl { from { translate: 0; } to { translate: -26px; } }
     .scrubber input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; background: transparent; appearance: none; }
-    .scrubber input::-webkit-slider-thumb { appearance: none; width: var(--seek-thumb); height: 1.4rem; border: 2px solid var(--paper); border-radius: 1rem; background: var(--accent); }
-    .scrubber input::-moz-range-thumb { box-sizing: border-box; width: var(--seek-thumb); height: 1.4rem; border: 2px solid var(--paper); border-radius: 1rem; background: var(--accent); }
+    .scrubber input::-webkit-slider-thumb { appearance: none; box-sizing: border-box; width: var(--seek-thumb); height: 1.25rem; border: 0; border-inline: .25rem solid transparent; border-radius: 1rem; background: var(--accent) padding-box; }
+    .scrubber input::-moz-range-thumb { box-sizing: border-box; width: var(--seek-thumb); height: 1.25rem; border: 0; border-inline: .25rem solid transparent; border-radius: 1rem; background: var(--accent) padding-box; }
+    @media (forced-colors: none) {
+      .scrubber input:focus-visible { outline: none; }
+      .scrubber input:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 1px var(--accent); }
+      .scrubber input:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 1px var(--accent); }
+    }
     .track-time { font-size: calc(var(--scale) * .69rem); color: var(--muted); }
     .time-toggle { font: inherit; font-variant-numeric: tabular-nums; color: inherit; background: transparent; border: 0; border-radius: .38rem; min-width: 3rem; min-height: 2.1rem; text-align: right; padding-inline: .12rem; }
     .player-icon { min-height: 3rem; }
@@ -594,8 +622,6 @@
     .preview[data-motion='on'] .music-play, .preview[data-motion='on'] .music-save, .preview[data-motion='on'] .music-modes button {
       transition: border-radius 300ms var(--music-spring), background-color 180ms ease, color 180ms ease;
     }
-    .preview[data-motion='on'] .wave { transition: transform 260ms var(--music-spring); }
-    .preview[data-motion='on'] .vesper[data-playing='false'] .wave { transform: scaleY(.68); }
     .preview[data-large-text='true'] .music-mini .music-thumb { display: none; }
     @media (min-width: 51.01rem) {
       .preview[data-width='device'] .screen-scroll:has(.vesper:not([hidden])) { overflow: hidden; }
@@ -846,15 +872,21 @@
                             <p class="summary" id="track-artist"></p>
                           </div>
                           <div class="music-scrubber">
-                            <div class="scrubber">
-                              <svg class="wave" id="waveform" viewBox="0 0 360 32" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-                                <defs>
-                                  <path id="waveform-curve" vector-effect="non-scaling-stroke"/>
-                                  <clipPath id="waveform-progress"><rect id="waveform-fill" x="-3" y="0" width="0" height="32"/></clipPath>
-                                </defs>
-                                <use href="#waveform-curve"/>
-                                <use class="wave-played" href="#waveform-curve" clip-path="url(#waveform-progress)"/>
-                              </svg>
+                            <div class="scrubber" id="music-seek" data-waving="false">
+                              <div class="seek-rail" aria-hidden="true">
+                                <span class="seek-rest"></span>
+                                <span class="seek-played">
+                                  <span class="seek-line"></span>
+                                  <svg class="seek-wave" focusable="false">
+                                    <defs>
+                                      <pattern id="seek-wave-pattern" width="26" height="16" patternUnits="userSpaceOnUse">
+                                        <path d="M-13 8c4.33 3.33 8.67 3.33 13 0s8.67-3.33 13 0 8.67 3.33 13 0 8.67-3.33 13 0"/>
+                                      </pattern>
+                                    </defs>
+                                    <rect width="100%" height="100%" fill="url(#seek-wave-pattern)"/>
+                                  </svg>
+                                </span>
+                              </div>
                               <label for="seek" class="sr-only">Playback position</label>
                               <input id="seek" type="range" min="0" max="261" step="0.1" value="0">
                             </div>
@@ -1525,12 +1557,9 @@ private fun bookCount(count: Int) = if (count == 1) "1 book" else "$count books"
       compare: { name: 'Library', palette: 'MATCHA_GROVE', theme: 'light', type: 'GOOGLE_FLEX' }
     };
     const tracks = [
-      { name: 'Swansong', artist: 'Josh Woodward', album: 'Breadcrumbs', length: 261, src: 'studio-audio/swansong.mp3',
-        levels: [26, 34, 44, 57, 58, 57, 54, 60, 61, 66, 62, 50, 64, 56, 71, 78, 62, 75, 64, 76, 91, 89, 97, 93, 93, 88, 85, 93, 88, 95, 87, 88, 93, 90, 94, 90, 86, 89, 75, 71, 56, 84, 82, 95, 90, 88, 90, 87, 87, 90, 85, 57, 15, 8] },
-      { name: 'Honcho Graham From Birmingham', artist: 'Josh Woodward', album: 'Not Quite Connected', length: 269, src: 'studio-audio/honcho-graham.mp3',
-        levels: [57, 50, 45, 49, 81, 75, 76, 80, 76, 78, 74, 72, 97, 80, 47, 43, 47, 76, 78, 70, 75, 74, 42, 47, 43, 50, 46, 69, 66, 67, 57, 69, 65, 52, 69, 67, 72, 71, 83, 76, 90, 63, 88, 71, 86, 81, 82, 75, 85, 88, 69, 37, 36, 17] },
-      { name: 'Jonah', artist: 'Jay Speigel', length: 296, src: 'studio-audio/jonah.mp3',
-        levels: [96, 97, 85, 92, 86, 92, 89, 89, 79, 82, 81, 75, 86, 78, 71, 67, 73, 83, 89, 89, 86, 82, 75, 83, 97, 79, 76, 80, 84, 83, 79, 87, 76, 80, 87, 87, 88, 92, 87, 73, 86, 77, 86, 70, 70, 75, 74, 68, 73, 68, 60, 73, 83, 79] }
+      { name: 'Swansong', artist: 'Josh Woodward', album: 'Breadcrumbs', length: 261, src: 'studio-audio/swansong.mp3' },
+      { name: 'Honcho Graham From Birmingham', artist: 'Josh Woodward', album: 'Not Quite Connected', length: 269, src: 'studio-audio/honcho-graham.mp3' },
+      { name: 'Jonah', artist: 'Jay Speigel', length: 296, src: 'studio-audio/jonah.mp3' }
     ];
     const recipes = {
       orzo: {
@@ -1578,10 +1607,7 @@ private fun bookCount(count: Int) = if (count == 1) "1 book" else "$count books"
     const player = preview.querySelector('.music');
     const audio = byId('studio-track');
     const cover = byId('album-cover');
-    const waveform = byId('waveform');
-    const waveformCurve = byId('waveform-curve');
-    const waveformFill = byId('waveform-fill');
-    const waveformWidth = waveform.viewBox.baseVal.width;
+    const scrubber = byId('music-seek');
     const seek = byId('seek');
     const play = byId('play-track');
     const musicViews = byId('music-views');
@@ -1593,7 +1619,6 @@ private fun bookCount(count: Int) = if (count == 1) "1 book" else "$count books"
     const copyResult = byId('copy-result');
     const inputs = studio.elements;
     const savedStyles = new Map();
-    const waveformBins = 54;
     const numberFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
     let activeApp = '';
     let activeTrack = 0;
@@ -1946,56 +1971,6 @@ private fun bookCount(count: Int) = if (count == 1) "1 book" else "$count books"
       drawMusicArt(byId('music-mini-art'), activeTrack);
     }
 
-    function normalizedLevels(energy, samples) {
-      const rms = energy.map((sum, index) => Math.sqrt(sum / (samples[index] || 1)));
-      const peak = Math.max(...rms, .001);
-      return Array.from(rms, (level) => 8 + 89 * (level / peak) ** .9);
-    }
-    async function analyzeImportedTrack(track) {
-      if (!window.AudioContext || track.file.size > 64 * 1024 * 1024) return;
-      track.analyzed = true;
-      let context;
-      try {
-        context = new AudioContext();
-        const decoded = await context.decodeAudioData(await track.file.arrayBuffer());
-        const energy = new Float64Array(waveformBins);
-        const samples = new Uint32Array(waveformBins);
-        for (let channel = 0; channel < decoded.numberOfChannels; channel++) {
-          const pcm = decoded.getChannelData(channel);
-          const stride = Math.max(1, Math.floor(pcm.length / 260000));
-          for (let index = 0; index < pcm.length; index += stride) {
-            const bin = Math.floor(index / pcm.length * waveformBins);
-            energy[bin] += pcm[index] ** 2;
-            samples[bin]++;
-          }
-        }
-        track.levels = normalizedLevels(energy, samples);
-        if (tracks[activeTrack] === track) drawWaveform(track);
-        if (!musicLibrary.hidden) renderMusicLibrary();
-      } catch {
-        // Waveform decoding is optional for playback.
-      } finally {
-        if (context) void context.close().catch(() => {});
-      }
-    }
-
-    function drawWaveform(track) {
-      const peaks = 17;
-      const center = waveform.viewBox.baseVal.height / 2;
-      const spacing = waveformWidth / (peaks + 1);
-      let path = `M0 ${center}`;
-      let previousY = center;
-      for (let index = 1; index <= peaks + 1; index++) {
-        const level = track.levels?.[Math.floor((index - 1) * waveformBins / peaks)] ?? 22;
-        const amplitude = index <= peaks ? 2.5 + level * .07 : 0;
-        const y = center + (index % 2 === 0 ? amplitude : -amplitude);
-        const handle = (index - .5) * spacing;
-        path += ` C${handle} ${previousY} ${handle} ${y} ${index * spacing} ${y}`;
-        previousY = y;
-      }
-      waveformCurve.setAttribute('d', path);
-      renderProgress();
-    }
     function renderProgress() {
       const duration = Number.isFinite(audio.duration) ? audio.duration : (tracks[activeTrack].length ?? 0);
       seek.max = duration;
@@ -2004,9 +1979,9 @@ private fun bookCount(count: Int) = if (count == 1) "1 book" else "$count books"
       byId('track-time').textContent = timeLabel(audio.currentTime);
       const clock = duration ? (playback.remaining ? '−' + timeLabel(Math.ceil(Math.max(0, duration - audio.currentTime))) : timeLabel(duration)) : '–:–';
       if (byId('track-length').textContent !== clock) byId('track-length').textContent = clock;
-      const progress = duration ? Math.min(1, audio.currentTime / duration) : 0;
-      waveformFill.setAttribute('width', progress ? waveformWidth * progress + 3 : 0);
-      miniPlayer.style.setProperty('--music-progress', progress * 100 + '%');
+      const progress = duration ? Math.min(100, audio.currentTime / duration * 100) + '%' : '0%';
+      scrubber.style.setProperty('--seek-progress', progress);
+      miniPlayer.style.setProperty('--music-progress', progress);
     }
     function tickPlayer() {
       renderProgress();
@@ -2014,6 +1989,8 @@ private fun bookCount(count: Int) = if (count == 1) "1 book" else "$count books"
     }
     function renderPlayer() {
       const playing = !audio.paused && !audio.ended;
+      const waving = playing && !audio.seeking && audio.readyState >= audio.HAVE_FUTURE_DATA;
+      scrubber.dataset.waving = String(waving);
       player.dataset.playing = String(playing);
       play.dataset.playing = String(playing);
       play.setAttribute('aria-label', playing ? 'Pause audio' : 'Play audio');
@@ -2114,12 +2091,10 @@ private fun bookCount(count: Int) = if (count == 1) "1 book" else "$count books"
       byId('music-mini-artist').textContent = track.artist;
       drawCurrentArt();
       byId('music-status').hidden = true;
-      drawWaveform(track);
       renderPlaybackOptions();
       if (!musicLibrary.hidden) renderMusicLibrary();
       if (sheet.open) renderQueue();
       renderPlayer();
-      if (track.file && !track.analyzed) void analyzeImportedTrack(track);
       trackAnimations.forEach((animation) => animation.cancel());
       if (direction && motionEnabled()) {
         trackAnimations = [cover, byId('track-copy')].map((element, position) => element.animate(
@@ -2581,9 +2556,16 @@ private fun bookCount(count: Int) = if (count == 1) "1 book" else "$count books"
       renderPlaybackOptions();
     });
     seek.addEventListener('input', () => {
-      if (Number.isFinite(audio.duration)) audio.currentTime = Number(seek.value);
+      if (Number(seek.max) > 0) audio.currentTime = Number(seek.value);
       renderProgress();
     });
+    seek.addEventListener('pointerdown', ({ button }) => {
+      if (button === 0) scrubber.setAttribute('data-scrubbing', '');
+    });
+    const finishScrubbing = () => scrubber.removeAttribute('data-scrubbing');
+    seek.addEventListener('lostpointercapture', finishScrubbing);
+    for (const event of ['pointerup', 'pointercancel']) window.addEventListener(event, finishScrubbing, true);
+    window.addEventListener('blur', finishScrubbing);
     audio.addEventListener('loadedmetadata', () => {
       if (Number.isFinite(audio.duration)) tracks[activeTrack].length = audio.duration;
       renderPlayer();
@@ -2592,9 +2574,10 @@ private fun bookCount(count: Int) = if (count == 1) "1 book" else "$count books"
       if (!audio.paused && audio.currentTime >= 3) noteMusicTrack();
       renderProgress();
     });
-    audio.addEventListener('play', renderPlayer);
-    audio.addEventListener('pause', renderPlayer);
-    audio.addEventListener('error', showTrackError);
+    for (const event of ['play', 'playing', 'pause', 'waiting', 'seeking', 'seeked', 'emptied']) {
+      audio.addEventListener(event, renderPlayer);
+    }
+    audio.addEventListener('error', () => { renderPlayer(); showTrackError(); });
     audio.addEventListener('ended', () => {
       noteMusicTrack();
       if (activeApp === 'vesper' && inputs.state.value === 'content') advanceTrack(true);

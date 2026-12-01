@@ -10,6 +10,6 @@ Terracotta Ink is the visual starting point for the project. Warm surfaces carry
 
 ## Compose Studio
 
-The [Compose Studio](compose-studio.html) uses inline HTML, CSS, and JavaScript. Vesper opens with a code-drawn cover and playback controls. Its library provides search, favorites, history, and file import, with a mini-player beneath the list. The browser preview plays bundled [Creative Commons vocal recordings](studio-audio/credits.html) and optional local files through object URLs. Waveforms use measured audio samples.
+The [Compose Studio](compose-studio.html) uses inline HTML, CSS, and JavaScript. Vesper opens with a code-drawn cover and playback controls. Its library provides search, favorites, history, and file import, with a mini-player beneath the list. The browser preview plays bundled [Creative Commons vocal recordings](studio-audio/credits.html) and optional local files through object URLs. The played portion of the scrubber animates during playback when motion is enabled.
 
 Vesper preferences, favorites, and listening history, Daybook notes, and Mise serving counts, checklists, and timers are stored in the current browser. Imported audio and edits to the Up next queue last for the current tab session. Mise keeps the timer available while you work through a recipe and displays both checklists in the wide canvas.
