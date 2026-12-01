@@ -28,11 +28,11 @@ You can also copy [`skills/jetpack-compose-antislop/`](skills/jetpack-compose-an
 
 ## Try Compose Studio
 
-Play music in **Vesper**, write and search notes in **Daybook**, or scale a recipe and run a timer in **Mise**. The standalone browser playground lets you change the palette, appearance, typography, shape, and text size, then copy a Kotlin theme preset.
+Play and queue music in **Vesper**, write and search notes in **Daybook**, or scale a recipe and run a timer in **Mise**. Try the phone preview or the wider canvas and adjust the palette, text size, and motion. Vesper ships with [Creative Commons vocal recordings](docs/studio-audio/credits.html) and plays audio files you add from your device.
 
-[Open the live Studio](https://kamehamehacoder.github.io/jetpack-compose-antislop/compose-studio.html) · [Browse the standalone HTML](docs/compose-studio.html)
+[Open the live Studio](https://kamehamehacoder.github.io/jetpack-compose-antislop/compose-studio.html) · [Browse the Studio HTML](docs/compose-studio.html)
 
-In **Compare**, try the same library filters in two designs. Change genres, toggle offline books, and move the text-size slider to 200% to see how the redesigned sheet adapts. **Copy Kotlin** gives you the pattern that runs in the Android catalog.
+In **Compare**, try the same library filters in two designs. Tap **Try 200% text** to see how the redesigned sheet adapts. **Copy Kotlin** gives you the pattern that runs in the Android catalog.
 
 [Open the live comparison](https://kamehamehacoder.github.io/jetpack-compose-antislop/compose-studio.html?app=compare) · [Read the Kotlin pattern](skills/jetpack-compose-antislop/assets/patterns/LibraryFiltersPattern.kt)
 

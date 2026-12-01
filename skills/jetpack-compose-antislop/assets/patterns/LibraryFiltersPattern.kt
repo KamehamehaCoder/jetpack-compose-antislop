@@ -32,11 +32,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -94,14 +97,17 @@ fun LibraryFiltersPattern(modifier: Modifier = Modifier) {
         if (books.isEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("No books match", style = MaterialTheme.typography.titleMedium)
+                Text("Clear your filters to see the full library.", style = MaterialTheme.typography.bodyMedium)
                 FilledTonalButton(onClick = {
                     appliedGenres = arrayListOf()
                     appliedDownloaded = false
                 }) { Text("Clear filters") }
             }
         }
-        books.forEachIndexed { index, book ->
-            BookRow(book, index)
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            books.forEachIndexed { index, book ->
+                BookRow(book, index, books.lastIndex)
+            }
         }
     }
 
@@ -112,8 +118,8 @@ fun LibraryFiltersPattern(modifier: Modifier = Modifier) {
                     Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(bottom = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Text("Filter library", Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
-                    Text("Genres", Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall)
+                    Text("Filter library", Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
+                    Text("Genres", Modifier.semantics { heading() }, style = MaterialTheme.typography.labelLarge)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Genre.entries.forEach { genre ->
                             val selected = genre.name in draftGenres
@@ -140,6 +146,7 @@ fun LibraryFiltersPattern(modifier: Modifier = Modifier) {
 
                 FilterActions(
                     count = matchingBooks(draftGenres, draftDownloaded).size,
+                    canReset = draftGenres.isNotEmpty() || draftDownloaded,
                     onReset = {
                         draftGenres = arrayListOf()
                         draftDownloaded = false
@@ -156,31 +163,77 @@ fun LibraryFiltersPattern(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun BookRow(book: LibraryBook, index: Int) {
+private fun BookRow(book: LibraryBook, index: Int, lastIndex: Int) {
     val colors = MaterialTheme.colorScheme
     val coverColors = when (index % 3) {
         0 -> colors.primaryContainer to colors.onPrimaryContainer
         1 -> colors.secondaryContainer to colors.onSecondaryContainer
         else -> colors.tertiaryContainer to colors.onTertiaryContainer
     }
-    Row(
-        Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically
+    val top = if (index == 0) 20.dp else 6.dp
+    val bottom = if (index == lastIndex) 20.dp else 6.dp
+    Surface(
+        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+        shape = RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom),
+        color = colors.surfaceContainerLow
     ) {
-        Surface(
-            modifier = Modifier.size(width = 40.dp, height = 54.dp).clearAndSetSemantics {},
-            shape = MaterialTheme.shapes.small,
-            color = coverColors.first,
-            contentColor = coverColors.second
+        Row(
+            Modifier.padding(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                Text(book.title.take(1), style = MaterialTheme.typography.titleMedium, maxLines = 1)
+            Surface(
+                modifier = Modifier.size(width = 40.dp, height = 48.dp).clearAndSetSemantics {},
+                shape = RoundedCornerShape(10.dp),
+                color = coverColors.first,
+                contentColor = coverColors.second
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(book.title.take(1), style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                }
             }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(book.title, style = MaterialTheme.typography.titleMedium)
+                Text("${book.author} · ${book.genre.label}", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            }
+            BookAvailability(book.downloaded)
         }
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(book.title, style = MaterialTheme.typography.titleMedium)
-            Text(book.author, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun BookAvailability(downloaded: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    val label = if (downloaded) "Available offline" else "Online only"
+    Surface(
+        modifier = Modifier.size(26.dp).semantics { contentDescription = label },
+        shape = RoundedCornerShape(50),
+        color = if (downloaded) colors.primary else colors.surfaceContainerLow,
+        contentColor = if (downloaded) colors.onPrimary else colors.onSurfaceVariant
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            val ink = LocalContentColor.current
+            Canvas(Modifier.size(17.dp)) {
+                val u = size.width / 24f
+                val icon = Path().apply {
+                    if (downloaded) {
+                        moveTo(12 * u, 4 * u)
+                        lineTo(12 * u, 15 * u)
+                        moveTo(8 * u, 11 * u)
+                        lineTo(12 * u, 15 * u)
+                        lineTo(16 * u, 11 * u)
+                        moveTo(7 * u, 19 * u)
+                        lineTo(17 * u, 19 * u)
+                    } else {
+                        moveTo(7 * u, 18 * u)
+                        cubicTo(1 * u, 18 * u, 1 * u, 10 * u, 7 * u, 10 * u)
+                        cubicTo(10 * u, 5 * u, 17 * u, 7 * u, 18 * u, 12 * u)
+                        cubicTo(24 * u, 12 * u, 23 * u, 18 * u, 18 * u, 18 * u)
+                        close()
+                    }
+                }
+                drawPath(icon, ink, style = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round))
+            }
         }
     }
 }
@@ -221,25 +274,25 @@ private fun DownloadedFilter(checked: Boolean, onCheckedChange: (Boolean) -> Uni
 }
 
 @Composable
-private fun FilterActions(count: Int, onReset: () -> Unit, onApply: () -> Unit) {
+private fun FilterActions(count: Int, canReset: Boolean, onReset: () -> Unit, onApply: () -> Unit) {
     BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 12.dp)) {
         val stacked = maxWidth < 320.dp || LocalDensity.current.fontScale >= 1.5f
         val label = "Show ${bookCount(count)}"
         if (stacked) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                FilledTonalButton(onClick = onReset, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                FilledTonalButton(onClick = onReset, Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = canReset) {
                     Text("Reset")
                 }
-                Button(onClick = onApply, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Button(onClick = onApply, Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                     Text(label, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                 }
             }
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilledTonalButton(onClick = onReset, Modifier.heightIn(min = 48.dp)) {
+                FilledTonalButton(onClick = onReset, Modifier.heightIn(min = 48.dp), enabled = canReset) {
                     Text("Reset")
                 }
-                Button(onClick = onApply, Modifier.weight(1f).heightIn(min = 48.dp)) {
+                Button(onClick = onApply, Modifier.weight(1f).heightIn(min = 56.dp)) {
                     Text(label, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                 }
             }
