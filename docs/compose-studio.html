@@ -160,6 +160,7 @@
     .screen { background: var(--paper); min-width: 0; }
     .device-status, .device-nav { display: none; }
     .preview[data-width='device'] {
+      --device-overscroll: contain;
       position: relative;
       isolation: isolate;
       width: min(100%, 23rem);
@@ -187,7 +188,13 @@
       border-radius: 8.0556% / 3.5891%;
       overflow: hidden;
     }
-    .preview[data-width='device'] .screen-scroll { overflow: auto; overscroll-behavior-y: contain; scrollbar-width: thin; }
+    .preview[data-width='device'] .screen-scroll { overflow: auto; overscroll-behavior-y: var(--device-overscroll); scrollbar-width: thin; }
+    .preview[data-width='device'] .screen-scroll:has(
+      .notebook:not([hidden]), .kitchen:not([hidden]), .vesper:not([hidden]), .library-sheet[open]
+    ) { overflow: clip; }
+    .preview[data-width='device'] :is(.daybook-paper, .mise-scroll, .music-now, .music-library) {
+      overflow: auto; overscroll-behavior-y: var(--device-overscroll); scrollbar-width: thin;
+    }
     .preview[data-width='device'] .device-status {
       display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center;
       box-sizing: border-box; padding-inline: 8%; color: var(--ink);
@@ -372,11 +379,7 @@
     .note-list b, .note-list small { display: block; }
     .note-list small { margin-top: .2rem; color: var(--muted); font-weight: 500; font-size: calc(var(--scale) * .68rem); }
     #note-empty { padding: .65rem 0; }
-    @media (min-width: 51.01rem) {
-      .preview[data-width='device'] .screen-scroll:has(.notebook:not([hidden])) { overflow: hidden; }
-      .preview[data-width='device'] .notebook, .preview[data-width='device'] .daybook-page { block-size: 100%; min-height: 0; }
-      .preview[data-width='device'] .daybook-paper { overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-    }
+    .preview[data-width='device'] .notebook, .preview[data-width='device'] .daybook-page { block-size: 100%; min-height: 0; }
     .kitchen { position: relative; padding: 0; }
     .mise-layout { display: flex; flex-direction: column; min-height: 33rem; }
     .mise-scroll { flex: 1 1 auto; min-height: 0; padding: .8rem 1rem 1rem; }
@@ -451,12 +454,8 @@
       .preview[data-width='expanded']:not([data-large-text='true']) .recipe-views { display: none; }
     }
     .preview[data-large-text='true'] .timer-ring { display: none; }
-    @media (min-width: 51.01rem) {
-      .preview[data-width='device'] .screen-scroll:has(.kitchen:not([hidden])) { overflow: hidden; }
-      .preview[data-width='device'] .kitchen, .preview[data-width='device'] .mise-layout { block-size: 100%; min-height: 0; }
-      .preview[data-width='device'] .mise-scroll { overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-      .preview[data-width='device'] .cook-timer { position: static; }
-    }
+    .preview[data-width='device'] .kitchen, .preview[data-width='device'] .mise-layout { block-size: 100%; min-height: 0; }
+    .preview[data-width='device'] .cook-timer { position: static; }
     @container preview (min-width: 29rem) {
       .scene { max-inline-size: 34rem; margin-inline: auto; }
     }
@@ -623,12 +622,7 @@
       transition: border-radius 300ms var(--music-spring), background-color 180ms ease, color 180ms ease;
     }
     .preview[data-large-text='true'] .music-mini .music-thumb { display: none; }
-    @media (min-width: 51.01rem) {
-      .preview[data-width='device'] .screen-scroll:has(.vesper:not([hidden])) { overflow: hidden; }
-      .preview[data-width='device'] .vesper { block-size: 100%; }
-      .preview[data-width='device'] .music-views { block-size: 100%; }
-      .preview[data-width='device'] .music-now, .preview[data-width='device'] .music-library { overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-    }
+    .preview[data-width='device'] .vesper, .preview[data-width='device'] .music-views { block-size: 100%; }
     .compare-bar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: .45rem 1rem; padding: .75rem 1rem; background: var(--studio-card);
@@ -645,7 +639,7 @@
       --library-sheet: color-mix(in oklab, var(--paper), var(--accent) 6%);
       --library-tonal: color-mix(in oklab, var(--paper), var(--accent) 18%);
     }
-    .library-demo:has(.library-sheet[open]) { block-size: 38rem; overflow: hidden; }
+    .library-demo:has(.library-sheet[open]) { block-size: 38rem; overflow: clip; }
     .library-header { margin-block: .75rem 1rem; }
     .library-header h2 {
       font: var(--display-weight) calc(var(--scale) * 1.85rem)/1.06 var(--display);
@@ -768,10 +762,7 @@
     @container preview (max-width: 19rem) {
       .preview[data-large-text='true'] .library-download { display: none; }
     }
-    @media (min-width: 51.01rem) {
-      .preview[data-width='device'] .library-demo:has(.library-sheet[open]) { block-size: 100%; }
-      .preview[data-width='device'] .screen-scroll:has(.library-sheet[open]) { overflow: hidden; }
-    }
+    .preview[data-width='device'] .library-demo:has(.library-sheet[open]) { block-size: 100%; }
     .code-panel { background: var(--studio-card); margin: 1.25rem 0 0; padding: 1.15rem; }
     .code-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6rem; }
     .code-bar h2 { margin: 0; font: 400 1.65rem/1.15 var(--serif); letter-spacing: -.045em; }
@@ -783,11 +774,7 @@
     @media (max-width: 51rem) {
       .workspace { grid-template-columns: minmax(0, 1fr); }
       .narrow-shortcut { display: inline-flex; align-items: center; min-height: 3rem; font-size: .83rem; color: var(--studio-muted); }
-      .preview[data-width='device'] { width: min(100%, 24rem); aspect-ratio: auto; border-radius: 1.45rem; box-shadow: 0 10px 34px #29252128; }
-      .preview[data-width='device'] .screen { display: block; position: static; width: auto; height: auto; border-radius: inherit; }
-      .preview[data-width='device'] .screen-scroll { overflow: visible; }
-      .preview[data-width='device'] .device-status, .preview[data-width='device'] .device-nav,
-      .preview[data-width='device']::before, .preview[data-width='device']::after { display: none; }
+      .preview[data-width='device'] { --device-overscroll: auto; }
     }
     @media (max-width: 28rem) { .page { width: calc(100% - 1rem); } .stage-bar { padding: .6rem; } .brand { font-size: .76rem; } }
     @media (prefers-reduced-motion: no-preference) {
@@ -1601,7 +1588,6 @@ private fun bookCount(count: Int) = if (count == 1) "1 book" else "$count books"
     const scenes = [...preview.querySelectorAll('[data-app]')];
     const screen = byId('device-screen');
     const screenScroll = byId('screen-scroll');
-    const desktop = matchMedia('(min-width: 51.01rem)');
     const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const sheet = byId('queue-sheet');
     const player = preview.querySelector('.music');
@@ -2391,7 +2377,7 @@ private fun bookCount(count: Int) = if (count == 1) "1 book" else "$count books"
       preview.dataset.shape = inputs.shape.value;
       preview.dataset.largeText = String(scale >= 150);
       renderMotion();
-      screenScroll.tabIndex = desktop.matches && inputs.width.value === 'device' ? 0 : -1;
+      screenScroll.tabIndex = inputs.width.value === 'device' ? 0 : -1;
       byId('device-label').textContent = inputs.width.value === 'device' ? 'Pixel 9 display proportions · 1080 × 2424' : 'Responsive canvas · browser preview';
       preview.style.setProperty('--paper', dark ? palette.ink : palette.paper);
       preview.style.setProperty('--ink', dark ? palette.paper : palette.ink);
@@ -2747,7 +2733,6 @@ private fun bookCount(count: Int) = if (count == 1) "1 book" else "$count books"
         if (target.name === 'motion') renderPlayer();
       }
     });
-    desktop.addEventListener('change', render);
     studio.addEventListener('submit', (event) => event.preventDefault());
     studio.addEventListener('reset', (event) => {
       event.preventDefault();
