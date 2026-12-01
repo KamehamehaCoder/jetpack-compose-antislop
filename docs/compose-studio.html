@@ -240,13 +240,13 @@
       overflow-wrap: anywhere;
     }
     .numeric { font-variant-numeric: tabular-nums; }
-    .scrubber { height: 2.65rem; position: relative; display: grid; align-items: center; }
-    .wave { display: flex; align-items: center; gap: 2px; height: 2.15rem; padding-inline: 2px; }
-    .wave span { flex: 1; height: var(--amplitude); border-radius: 999px; background: var(--accent-tint); }
-    .wave span.is-played { background: var(--accent); }
-    .scrubber input { position: absolute; inset: 0; height: 100%; cursor: pointer; background: transparent; appearance: none; }
-    .scrubber input::-webkit-slider-thumb { appearance: none; width: .4rem; height: 2.13rem; border: 0; border-radius: 1rem; background: var(--accent); }
-    .scrubber input::-moz-range-thumb { width: .4rem; height: 2.13rem; border: 0; border-radius: 1rem; background: var(--accent); }
+    .scrubber { --seek-thumb: .85rem; height: 2.9rem; position: relative; display: grid; align-items: center; }
+    .wave { display: block; width: calc(100% - var(--seek-thumb)); height: 2rem; margin-inline: auto; overflow: visible; pointer-events: none; }
+    .wave use { fill: none; stroke: color-mix(in oklab, var(--line), var(--ink) 33%); stroke-width: 3.6px; stroke-linecap: round; }
+    .wave .wave-played { stroke: var(--accent); }
+    .scrubber input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; background: transparent; appearance: none; }
+    .scrubber input::-webkit-slider-thumb { appearance: none; width: var(--seek-thumb); height: 1.4rem; border: 2px solid var(--paper); border-radius: 1rem; background: var(--accent); }
+    .scrubber input::-moz-range-thumb { box-sizing: border-box; width: var(--seek-thumb); height: 1.4rem; border: 2px solid var(--paper); border-radius: 1rem; background: var(--accent); }
     .track-time { font-size: calc(var(--scale) * .69rem); color: var(--muted); }
     .time-toggle { font: inherit; font-variant-numeric: tabular-nums; color: inherit; background: transparent; border: 0; border-radius: .38rem; min-width: 3rem; min-height: 2.1rem; text-align: right; padding-inline: .12rem; }
     .player-icon { min-height: 3rem; }
@@ -495,10 +495,6 @@
       letter-spacing: -.045em;
     }
     .music-track .summary { margin-top: .24rem; font-size: calc(var(--scale) * .88rem); }
-    .music-scrubber .scrubber { height: 2.9rem; }
-    .music-scrubber .wave { height: 2.55rem; }
-    .music-scrubber .wave span { background: var(--line); }
-    .music-scrubber .wave span.is-played { background: var(--accent); }
     .music-time { display: flex; align-items: center; justify-content: space-between; gap: .4rem; }
     .music-time .time-toggle { min-height: 2rem; }
     .music-transport {
@@ -598,8 +594,8 @@
     .preview[data-motion='on'] .music-play, .preview[data-motion='on'] .music-save, .preview[data-motion='on'] .music-modes button {
       transition: border-radius 300ms var(--music-spring), background-color 180ms ease, color 180ms ease;
     }
-    .preview[data-motion='on'] .music-scrubber .wave span { transition: transform 260ms var(--music-spring); }
-    .preview[data-motion='on'] .vesper[data-playing='false'] .music-scrubber .wave span { transform: scaleY(.68); }
+    .preview[data-motion='on'] .wave { transition: transform 260ms var(--music-spring); }
+    .preview[data-motion='on'] .vesper[data-playing='false'] .wave { transform: scaleY(.68); }
     .preview[data-large-text='true'] .music-mini .music-thumb { display: none; }
     @media (min-width: 51.01rem) {
       .preview[data-width='device'] .screen-scroll:has(.vesper:not([hidden])) { overflow: hidden; }
@@ -851,7 +847,14 @@
                           </div>
                           <div class="music-scrubber">
                             <div class="scrubber">
-                              <div class="wave" id="waveform" aria-hidden="true"></div>
+                              <svg class="wave" id="waveform" viewBox="0 0 360 32" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                                <defs>
+                                  <path id="waveform-curve" vector-effect="non-scaling-stroke"/>
+                                  <clipPath id="waveform-progress"><rect id="waveform-fill" x="-3" y="0" width="0" height="32"/></clipPath>
+                                </defs>
+                                <use href="#waveform-curve"/>
+                                <use class="wave-played" href="#waveform-curve" clip-path="url(#waveform-progress)"/>
+                              </svg>
                               <label for="seek" class="sr-only">Playback position</label>
                               <input id="seek" type="range" min="0" max="261" step="0.1" value="0">
                             </div>
@@ -1576,6 +1579,9 @@ private fun bookCount(count: Int) = if (count == 1) "1 book" else "$count books"
     const audio = byId('studio-track');
     const cover = byId('album-cover');
     const waveform = byId('waveform');
+    const waveformCurve = byId('waveform-curve');
+    const waveformFill = byId('waveform-fill');
+    const waveformWidth = waveform.viewBox.baseVal.width;
     const seek = byId('seek');
     const play = byId('play-track');
     const musicViews = byId('music-views');
@@ -1974,12 +1980,20 @@ private fun bookCount(count: Int) = if (count == 1) "1 book" else "$count books"
     }
 
     function drawWaveform(track) {
-      const levels = track.levels ?? Array(waveformBins).fill(9);
-      waveform.replaceChildren(...levels.map((level) => {
-        const bar = document.createElement('span');
-        bar.style.setProperty('--amplitude', level + '%');
-        return bar;
-      }));
+      const peaks = 17;
+      const center = waveform.viewBox.baseVal.height / 2;
+      const spacing = waveformWidth / (peaks + 1);
+      let path = `M0 ${center}`;
+      let previousY = center;
+      for (let index = 1; index <= peaks + 1; index++) {
+        const level = track.levels?.[Math.floor((index - 1) * waveformBins / peaks)] ?? 22;
+        const amplitude = index <= peaks ? 2.5 + level * .07 : 0;
+        const y = center + (index % 2 === 0 ? amplitude : -amplitude);
+        const handle = (index - .5) * spacing;
+        path += ` C${handle} ${previousY} ${handle} ${y} ${index * spacing} ${y}`;
+        previousY = y;
+      }
+      waveformCurve.setAttribute('d', path);
       renderProgress();
     }
     function renderProgress() {
@@ -1990,10 +2004,9 @@ private fun bookCount(count: Int) = if (count == 1) "1 book" else "$count books"
       byId('track-time').textContent = timeLabel(audio.currentTime);
       const clock = duration ? (playback.remaining ? '−' + timeLabel(Math.ceil(Math.max(0, duration - audio.currentTime))) : timeLabel(duration)) : '–:–';
       if (byId('track-length').textContent !== clock) byId('track-length').textContent = clock;
-      const filled = duration ? Math.round(audio.currentTime / duration * waveform.children.length) : 0;
-      Array.from(waveform.children).forEach((bar, index) => bar.classList.toggle('is-played', index < filled));
-      const progress = duration ? audio.currentTime / duration * 100 : 0;
-      miniPlayer.style.setProperty('--music-progress', progress + '%');
+      const progress = duration ? Math.min(1, audio.currentTime / duration) : 0;
+      waveformFill.setAttribute('width', progress ? waveformWidth * progress + 3 : 0);
+      miniPlayer.style.setProperty('--music-progress', progress * 100 + '%');
     }
     function tickPlayer() {
       renderProgress();
