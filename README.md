@@ -8,7 +8,7 @@
 
 **Give your coding agent a design system for Jetpack Compose.** Get a Material 3 Expressive starter kit, practical Android UI guidance, and a zero-dependency Python auditor for reviewing the code it generates.
 
-[Quick start](#quick-start) · [Try Compose Studio](https://kamehamehacoder.github.io/jetpack-compose-antislop/compose-studio.html) · [Android catalog](#run-the-android-catalog) · [Auditor](#see-the-auditor-work) · [Release notes](CHANGELOG.md)
+[Audit Kotlin in your browser](https://kamehamehacoder.github.io/jetpack-compose-antislop/audit.html) · [Try Compose Studio](https://kamehamehacoder.github.io/jetpack-compose-antislop/compose-studio.html) · [Quick start](#quick-start) · [Android catalog](#run-the-android-catalog) · [Release notes](CHANGELOG.md)
 
 ## Quick start
 
@@ -28,13 +28,11 @@ You can also copy [`skills/jetpack-compose-antislop/`](skills/jetpack-compose-an
 
 ## Try Compose Studio
 
+Studio opens on **Compare**. Try the same library filters in two designs and tap **Try 200% text** to see how the redesigned sheet adapts. **Copy Kotlin** gives you the pattern that runs in the Android catalog.
+
+[Open Compose Studio](https://kamehamehacoder.github.io/jetpack-compose-antislop/compose-studio.html) · [Read the Kotlin pattern](skills/jetpack-compose-antislop/assets/patterns/LibraryFiltersPattern.kt)
+
 Play and queue music in **Vesper**, write and search notes in **Daybook**, or scale a recipe and run a timer in **Mise**. Try the phone preview or the wider canvas and adjust the palette, text size, and motion. Vesper ships with [Creative Commons vocal recordings](docs/studio-audio/credits.html) and plays audio files you add from your device.
-
-[Open the live Studio](https://kamehamehacoder.github.io/jetpack-compose-antislop/compose-studio.html) · [Browse the Studio HTML](docs/compose-studio.html)
-
-In **Compare**, try the same library filters in two designs. Tap **Try 200% text** to see how the redesigned sheet adapts. **Copy Kotlin** gives you the pattern that runs in the Android catalog.
-
-[Open the live comparison](https://kamehamehacoder.github.io/jetpack-compose-antislop/compose-studio.html?app=compare) · [Read the Kotlin pattern](skills/jetpack-compose-antislop/assets/patterns/LibraryFiltersPattern.kt)
 
 ## Run the Android catalog
 
@@ -48,6 +46,8 @@ cd android
 On Windows, use `gradlew.bat`. Choose `expressiveDebug` to run the nine-file kit and open **Library filter pattern** under **Library**. Choose `baselineDebug` to run the Material 3 1.4 theme and sheet. The [Android CI workflow](.github/workflows/android-catalog.yml) exercises applying and dismissing filters at standard and 200% font scale.
 
 ## See the auditor work
+
+The [browser auditor](https://kamehamehacoder.github.io/jetpack-compose-antislop/audit.html) runs the same Python checker on a pasted Kotlin file. Choose a finding to jump to its line, or copy the setup commands for your project.
 
 Compare the same library filter flow [before](examples/audit/Before.kt) and [after](examples/audit/After.kt). The auditor finds a Material 2 import, a fixed-height button, and a sheet that bypasses the shared inset and scroll handling. The revised screen uses Material 3 typography, a control that can grow, and the shared sheet.
 
@@ -86,13 +86,13 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
-      - uses: KamehamehaCoder/jetpack-compose-antislop@v1.0.0
+      - uses: KamehamehaCoder/jetpack-compose-antislop@1aae76d33f0d5aefa8bb5bda8e6e230607d968c0 # v1.0.0
         with:
           path: app/src/main
           fail-on-warning: 'true'
 ```
 
-The action adds file and line annotations to pull requests. Set `material3: '1.4.0'` for the baseline. For production workflows, you can pin the full SHA of the [tagged commit](https://github.com/KamehamehaCoder/jetpack-compose-antislop/commit/v1.0.0).
+The action adds file and line annotations to pull requests. Set `material3: '1.4.0'` for the baseline. This workflow pins the Action to the [v1.0.0 commit](https://github.com/KamehamehaCoder/jetpack-compose-antislop/commit/v1.0.0).
 
 For a deliberate exception, put `// antislop-ignore: RULE_ID -- reason` on the finding's line or directly above it. Malformed suppressions are errors, and unused suppressions are warnings.
 
@@ -137,5 +137,7 @@ Run the unit tests and strict audit before submitting a change. The Python tests
 python3 -m unittest discover -s tests -v
 python3 skills/jetpack-compose-antislop/scripts/audit_compose.py skills/jetpack-compose-antislop/assets/designsystem --fail-on-warning
 ```
+
+If you change the auditor, example files, or documented setup commands, regenerate the browser data with `python3 scripts/build_audit_preview.py`.
 
 Licensed under [MIT](LICENSE).

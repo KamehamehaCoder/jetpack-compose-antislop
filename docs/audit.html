@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Check Jetpack Compose code with the same auditor used by the Jetpack Compose Anti-Slop CLI.">
+  <title>Audit Compose code | Jetpack Compose Anti-Slop</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font: 100%/1.55 'Segoe UI', system-ui, sans-serif;
+      color: #f8eee5;
+      background: #1b1714;
+      --muted: #c8b5a8;
+      --line: #4b3a31;
+      --outline: #846859;
+      --panel: #261f1a;
+      --editor: #1c1815;
+      --accent: #ffb5a0;
+      --error: #ffb3af;
+      --warning: #f3ce91;
+      --success: #b8d9ac;
+      --mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; }
+    a { color: inherit; text-underline-offset: .28em; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { opacity: .55; cursor: default; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .page { width: min(100% - 2rem, 75rem); margin-inline: auto; }
+    .masthead { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; min-height: 4rem; padding: .62rem 0; border-bottom: 1px solid var(--line); }
+    .brand { display: inline-flex; align-items: center; gap: .63rem; font-weight: 650; text-decoration: none; min-height: 2.5rem; }
+    .brand::before { content: ''; background: var(--accent); width: 1.2rem; height: 1.2rem; border-radius: 52% 52% 24% 24%; }
+    nav { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+    nav a, footer a { display: inline-flex; flex-wrap: wrap; align-items: center; min-height: 2.75rem; color: var(--muted); font-size: .875rem; }
+    .intro { padding-block: clamp(1.35rem, 4vw, 3rem) 1.35rem; }
+    h1, h2 { font: 400 1.65rem/1.08 Georgia, 'Times New Roman', serif; margin: 0; letter-spacing: -.035em; }
+    h1 { font-size: clamp(2.8rem, 6.3vw, 5.2rem); letter-spacing: -.07em; }
+    h1 em { color: var(--accent); font-weight: 400; }
+    .intro p { color: var(--muted); margin: .7rem 0 0; max-width: 48ch; }
+    .audit, .setup { display: grid; gap: .9rem; align-items: start; }
+    .audit { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+    .setup { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: 1rem 0; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 1.15rem; min-width: 0; padding: clamp(.8rem, 2.3vw, 1.3rem); }
+    .panel-title { display: flex; gap: .4rem .8rem; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+    .editor-actions, .samples { display: flex; gap: .3rem; flex-wrap: wrap; }
+    .editor-actions { gap: .45rem; align-items: center; }
+    button { min-height: 2.75rem; border: 1px solid var(--outline); border-radius: .69rem; padding: .48rem .75rem; background: transparent; font-size: .875rem; }
+    button[aria-pressed="true"], button.primary { color: #211b17; background: var(--accent); border-color: var(--accent); font-weight: 700; }
+    button:not(:disabled):hover { box-shadow: inset 0 0 0 1px currentColor; }
+    .audit-fields { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .65rem; margin-top: .8rem; }
+    .audit-fields label { display: grid; gap: .25rem; font-size: .875rem; color: var(--muted); }
+    input, select, textarea { width: 100%; min-width: 0; border: 1px solid var(--outline); border-radius: .6rem; background: var(--editor); }
+    input, select { min-height: 2.75rem; padding: .5rem .62rem; }
+    select {
+      appearance: none; padding-right: 1.9rem;
+      background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+      background-position: calc(100% - .85rem) 1.18rem, calc(100% - .58rem) 1.18rem;
+      background-size: .27rem .27rem; background-repeat: no-repeat;
+    }
+    textarea { display: block; margin-block: .65rem; padding: .75rem .8rem; height: clamp(15rem, 41vh, 28rem); resize: vertical; white-space: pre; overflow-wrap: normal; tab-size: 4; font: .875rem/1.56 var(--mono); }
+    #audit-local, #setup-status { color: var(--muted); margin: 0; font-size: .875rem; }
+    .report-note { color: var(--muted); margin: .72rem 0 0; }
+    #audit-report[data-kind="clean"] #report-summary { color: var(--success); }
+    #audit-report[data-kind="error"] #report-summary { color: var(--error); }
+    .findings { list-style: none; padding: 0; margin: .65rem 0 0; display: grid; gap: .45rem; }
+    .finding { display: grid; width: 100%; text-align: left; align-items: start; justify-content: stretch; gap: .4rem; background: var(--editor); overflow-wrap: anywhere; }
+    .finding-top { display: flex; gap: .22rem .65rem; align-items: center; justify-content: space-between; flex-wrap: wrap; color: var(--muted); }
+    .finding-severity { font-weight: 650; }
+    .finding[data-severity="ERROR"] .finding-severity { color: var(--error); }
+    .finding[data-severity="WARN"] .finding-severity { color: var(--warning); }
+    .finding code { font: 650 .82rem/1.4 var(--mono); }
+    .setup .panel p { margin: .45rem 0 0; color: var(--muted); }
+    .setup pre { overflow: auto; margin-block: .75rem; max-height: 13rem; padding: .7rem; background: var(--editor); border-radius: .6rem; font: .82rem/1.55 var(--mono); }
+    #setup-status { min-height: 1.5rem; margin-top: .5rem; }
+    footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 1rem; border-top: 1px solid var(--line); margin-top: 1rem; padding-block: .3rem 1rem; }
+    @media (max-width: 50rem) { .audit, .setup { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 26rem) { .page { width: calc(100% - 1.1rem); } .audit-fields { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+  <script type="module" src="./audit-preview.js"></script>
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <a class="brand" href="./compose-studio.html">Jetpack Compose Anti-Slop</a>
+      <nav aria-label="Project">
+        <a href="./compose-studio.html">Compose Studio</a>
+        <a href="https://github.com/KamehamehaCoder/jetpack-compose-antislop">GitHub</a>
+        <a href="https://github.com/KamehamehaCoder/jetpack-compose-antislop/releases/latest">Releases</a>
+      </nav>
+    </header>
+    <main>
+      <header class="intro">
+        <h1>Audit <em>Compose code</em></h1>
+        <p>Compare the library example before and after, or paste a Kotlin file to run the same checks as the command-line auditor.</p>
+      </header>
+      <div class="audit">
+        <form class="panel" id="audit-form">
+          <div class="panel-title">
+            <h2><label for="audit-source">Kotlin source</label></h2>
+            <div class="editor-actions">
+              <div class="samples" role="group" aria-label="Load an example">
+                <button type="button" data-example="before" aria-pressed="false" disabled>Before.kt</button>
+                <button type="button" data-example="after" aria-pressed="false" disabled>After.kt</button>
+              </div>
+              <button type="submit" class="primary" id="audit-run" disabled>Run audit</button>
+            </div>
+          </div>
+          <div class="audit-fields">
+            <label>Filename or relative path <input id="audit-path" value="Example.kt" required spellcheck="false" autocapitalize="off"></label>
+            <label>Material 3
+              <select id="audit-version">
+                <option value="1.5.0">1.5.0</option>
+                <option value="1.4.0">1.4.0</option>
+              </select>
+            </label>
+          </div>
+          <textarea id="audit-source" aria-describedby="audit-local" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste a Kotlin file" required></textarea>
+          <p id="audit-local">The first run loads Python in your browser.</p>
+        </form>
+        <section class="panel" id="audit-report" aria-labelledby="report-title">
+          <h2 id="report-title" tabindex="-1">Findings</h2>
+          <p class="report-note" id="report-summary" role="status">Loading examples…</p>
+          <ul class="findings" id="audit-findings" aria-label="Audit findings" hidden></ul>
+          <noscript><p>Enable JavaScript to run the browser auditor, or use the <a href="https://github.com/KamehamehaCoder/jetpack-compose-antislop#see-the-auditor-work">command-line auditor</a>.</p></noscript>
+        </section>
+      </div>
+      <div class="setup">
+        <section class="panel" aria-labelledby="install-title">
+          <div class="panel-title">
+            <h2 id="install-title">Install the skill</h2>
+            <button type="button" data-copy="install" disabled>Copy command</button>
+          </div>
+          <p>Run from your Android project with Node.js 22.20 or later.</p>
+          <pre hidden><code id="setup-install"></code></pre>
+        </section>
+        <section class="panel" aria-labelledby="workflow-title">
+          <div class="panel-title">
+            <h2 id="workflow-title">Check pull requests</h2>
+            <button type="button" data-copy="workflow" disabled>Copy workflow</button>
+          </div>
+          <p>Save as <code>.github/workflows/compose-audit.yml</code> and adjust the source path for your app.</p>
+          <pre hidden><code id="setup-workflow"></code></pre>
+        </section>
+      </div>
+      <p id="setup-status" role="status"></p>
+    </main>
+    <footer><a href="https://github.com/KamehamehaCoder/jetpack-compose-antislop#see-the-auditor-work">Command-line instructions</a><a href="https://github.com/KamehamehaCoder/jetpack-compose-antislop/tree/main/examples/audit">Kotlin examples</a></footer>
+  </div>
+</body>
+</html>

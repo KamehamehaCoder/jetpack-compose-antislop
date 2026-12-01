@@ -44,12 +44,16 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
+      flex-wrap: wrap;
+      gap: .2rem 1rem;
+      padding-block: .45rem;
       border-bottom: 1px solid var(--studio-line);
     }
     .brand { display: flex; align-items: center; gap: .7rem; font-weight: 650; font-size: .875rem; }
     .brand-mark { width: 1.25rem; height: 1.25rem; background: var(--studio-accent); border-radius: 52% 52% 24% 24%; }
     .masthead a, .footer a { font-size: .875rem; color: var(--studio-muted); }
+    .masthead-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 0 1rem; }
+    .masthead-nav a { min-height: 2.75rem; display: inline-flex; align-items: center; }
     .intro { padding: clamp(1rem, 2vw, 1.7rem) 0 1.25rem; }
     .intro h1 { font: 400 clamp(2.7rem, 4.65vw, 4.4rem)/.99 var(--serif); letter-spacing: -.075em; margin: 0; }
     .intro h1 em { color: var(--studio-accent); font-weight: 400; }
@@ -788,12 +792,16 @@
   <div class="page">
     <header class="masthead">
       <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Jetpack Compose Anti-Slop</div>
-      <a href="#controls-title">Preview controls</a>
+      <nav class="masthead-nav" aria-label="Project">
+        <a href="./audit.html">Audit Kotlin</a>
+        <a href="https://github.com/KamehamehaCoder/jetpack-compose-antislop">GitHub</a>
+        <a href="#controls-title">Preview controls</a>
+      </nav>
     </header>
     <main>
       <section class="intro" aria-labelledby="studio-title">
         <h1 id="studio-title">Compose <em>Studio</em></h1>
-        <p>Browse Vesper, write a note, scale a recipe, or compare two designs for the same filter sheet.</p>
+        <p>Compare two library filter sheets and copy the Kotlin pattern. Explore Vesper, Daybook, and Mise to try the kit in different apps.</p>
       </section>
       <p class="sr-only" id="controls-help">Changes update the web preview on this page.</p>
       <form class="workspace" id="studio" aria-describedby="controls-help">
@@ -802,13 +810,13 @@
             <div><h2 id="preview-title" tabindex="-1">Device preview</h2><p class="stage-meta" id="device-label">Pixel 9 display proportions · 1080 × 2424</p></div>
             <fieldset class="segments app-picker">
               <legend class="sr-only">App design</legend>
-              <label><input class="sr-only" type="radio" name="app" value="vesper" checked><span>Vesper</span></label>
+              <label><input class="sr-only" type="radio" name="app" value="compare" checked><span>Compare</span></label>
+              <label><input class="sr-only" type="radio" name="app" value="vesper"><span>Vesper</span></label>
               <label><input class="sr-only" type="radio" name="app" value="daybook"><span>Daybook</span></label>
               <label><input class="sr-only" type="radio" name="app" value="mise"><span>Mise</span></label>
-              <label><input class="sr-only" type="radio" name="app" value="compare"><span>Compare</span></label>
             </fieldset>
           </div>
-          <div class="compare-bar" id="compare-bar" hidden>
+          <div class="compare-bar" id="compare-bar">
             <fieldset class="segments">
               <legend class="sr-only">Filter sheet version</legend>
               <label><input class="sr-only" type="radio" name="compare" value="before"><span>Before</span></label>
@@ -818,7 +826,7 @@
             <p id="compare-caption"></p>
           </div>
           <div class="canvas">
-            <section class="preview" id="preview" aria-label="Vesper app preview" data-theme="dark" data-width="device" data-type="NEO_GEOMETRIC">
+            <section class="preview" id="preview" aria-label="Library app preview" data-theme="light" data-width="device" data-type="GOOGLE_FLEX">
               <div class="screen" id="device-screen">
                 <div class="device-status" aria-hidden="true">
                   <span class="device-clock">9:41</span>
@@ -831,7 +839,7 @@
                   </svg>
                 </div>
                 <div id="screen-scroll" class="screen-scroll" role="region" aria-label="App screen">
-                  <section class="scene music vesper" data-app="vesper" aria-label="Vesper music player" data-playing="false">
+                  <section class="scene music vesper" data-app="vesper" aria-label="Vesper music player" data-playing="false" hidden>
 
                       <svg class="sr-only" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
                         <symbol id="music-library-icon" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></symbol>
@@ -1086,7 +1094,7 @@
                       </div>
                     </div>
                   </section>
-                  <section class="scene library-demo" id="library-demo" data-app="compare" data-variant="after" aria-labelledby="library-title" hidden>
+                  <section class="scene library-demo" id="library-demo" data-app="compare" data-variant="after" aria-labelledby="library-title">
                     <div id="library-content">
                       <header class="scene-header library-header">
                         <div>
