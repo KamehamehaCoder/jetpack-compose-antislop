@@ -5,3 +5,4 @@ android/.kotlin/
 android/.idea/
 android/**/build/
 android/local.properties
+android/kit-smoke/installed-kit/

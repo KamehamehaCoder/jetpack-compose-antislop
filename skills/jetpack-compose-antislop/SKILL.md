@@ -29,7 +29,7 @@ Build cohesive Android UI from the app's shared theme, spacing, shapes, and comp
    | Route/Screen split, ViewModels, or state | [Clean architecture](references/clean-architecture.md) |
    | UI acceptance checks, accessibility, screenshots, or performance evidence | [Android UI review checklist](references/quality-and-verification.md) |
 
-4. When scaffolding starter files from `assets/designsystem/`, always read `namespace` from the project's `build.gradle.kts` and replace `package core.designsystem` with `<namespace>.core.designsystem`.
+4. When adding the starter kit, read the module's namespace and use `python3 scripts/install_kit.py --dest <source-root> --package <namespace>.core.designsystem --material3 <resolved-version> --dry-run` from the skill directory. Review the file list, then remove `--dry-run`. Add `--with-pattern library-filters` to include the Expressive library example. When copying individual starter files, rewrite their package declarations and kit imports to match the destination.
 5. Run `python3 scripts/audit_compose.py <src-dir> --fail-on-warning` using the script in this skill directory. Add `--material3 1.4.0` when auditing the baseline. Review findings in context.
 
 ## UI guardrails

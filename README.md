@@ -8,7 +8,7 @@
 
 **Give your coding agent a design system for Jetpack Compose.** Get a Material 3 Expressive starter kit, practical Android UI guidance, and a zero-dependency Python auditor for reviewing the code it generates.
 
-[Audit Kotlin in your browser](https://kamehamehacoder.github.io/jetpack-compose-antislop/audit.html) · [Try Compose Studio](https://kamehamehacoder.github.io/jetpack-compose-antislop/compose-studio.html) · [Quick start](#quick-start) · [Android catalog](#run-the-android-catalog) · [Release notes](CHANGELOG.md)
+[Audit Kotlin in your browser](https://kamehamehacoder.github.io/jetpack-compose-antislop/audit.html) · [Try Compose Studio](https://kamehamehacoder.github.io/jetpack-compose-antislop/compose-studio.html) · [Quick start](#quick-start) · [Install the Kotlin kit](#install-the-kotlin-kit) · [Release notes](CHANGELOG.md)
 
 ## Quick start
 
@@ -25,6 +25,26 @@ Ask your agent to build and audit a screen.
 The [before-and-after example](#see-the-auditor-work) shows what the auditor reports. Use the [pinned workflow](#add-it-to-a-github-actions-workflow) to run the same audit on pull requests.
 
 You can also copy [`skills/jetpack-compose-antislop/`](skills/jetpack-compose-antislop) into your agent's project skill directory, such as `.agents/skills/` for Codex or `.claude/skills/`. [Skills CLI documentation](https://github.com/vercel-labs/skills#install-a-skill)
+
+## Install the Kotlin kit
+
+Use the [installer](skills/jetpack-compose-antislop/scripts/install_kit.py) with Python 3.8 or newer in an existing Compose-enabled Android app. Check the app module's resolved Material 3 dependency with Gradle. Replace `:app` if your module has a different name.
+
+```sh
+./gradlew :app:dependencyInsight --dependency androidx.compose.material3:material3 --configuration debugCompileClasspath
+```
+
+From your Android project, use the installer from the installed skill or a clone of this repo. This command assumes the clone is beside your Android project, uses the module's namespace for the package, and previews the files it would add.
+
+```sh
+python3 ../jetpack-compose-antislop/skills/jetpack-compose-antislop/scripts/install_kit.py \
+  --dest app/src/main/java --package com.example.app.core.designsystem \
+  --material3 1.5.0 --with-pattern library-filters --dry-run
+```
+
+Set `--dest` to your module's Kotlin source root, and replace `com.example.app` with its namespace. Remove `--dry-run` to install. The installer rewrites package declarations and kit imports, keeps identical files, and lists any conflicting files before it writes. For Material 3 1.4, pass the resolved 1.4 version and omit `--with-pattern`.
+
+The Expressive kit includes [an example using the theme and Library Filters](android/kit-smoke/src/expressive/kotlin/dev/composeantislop/kitsmoke/InstalledKit.kt). The baseline has [a theme and bottom-sheet example](android/kit-smoke/src/baseline/kotlin/dev/composeantislop/kitsmoke/InstalledKit.kt). Adjust the imports to match your chosen package. The [Android workflow](.github/workflows/android-catalog.yml) installs, audits, and compiles both examples in a separate module.
 
 ## Try Compose Studio
 
@@ -98,7 +118,7 @@ For a deliberate exception, put `// antislop-ignore: RULE_ID -- reason` on the f
 
 ## Design kit
 
-The [nine starter files](skills/jetpack-compose-antislop/assets/designsystem) target [Material 3 1.5.0](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0) or [Compose BOM 2026.11.01](https://developer.android.com/develop/ui/compose/setup-compose-dependencies-and-compiler), or newer compatible versions. Copy what you need into `core/designsystem/` in your app. Replace `package core.designsystem` with `<namespace>.core.designsystem` using the namespace from the destination module's `build.gradle.kts`.
+The [nine starter files](skills/jetpack-compose-antislop/assets/designsystem) target [Material 3 1.5.0](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0) or [Compose BOM 2026.11.01](https://developer.android.com/develop/ui/compose/setup-compose-dependencies-and-compiler), or newer compatible versions. Use the [kit installer](#install-the-kotlin-kit) to add them under your app's Kotlin package.
 
 | Starter file | Use it for |
 | --- | --- |
