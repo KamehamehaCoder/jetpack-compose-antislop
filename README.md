@@ -6,9 +6,11 @@
 
 # Jetpack Compose Anti-Slop
 
-**Give your coding agent a design system for Jetpack Compose.** Get a Material 3 Expressive starter kit, practical Android UI guidance, and a zero-dependency Python auditor for reviewing the code it generates.
+**Catch Jetpack Compose UI problems before review.** Audit Kotlin in your browser or CI, then build with a Material 3 Expressive starter kit and coding-agent skill.
 
-[Audit Kotlin in your browser](https://kamehamehacoder.github.io/jetpack-compose-antislop/audit.html) · [Try Compose Studio](https://kamehamehacoder.github.io/jetpack-compose-antislop/compose-studio.html) · [Quick start](#quick-start) · [Install the Kotlin kit](#install-the-kotlin-kit) · [Release notes](CHANGELOG.md)
+Try the library example. [Before.kt](https://kamehamehacoder.github.io/jetpack-compose-antislop/audit.html?example=before) flags a Material 2 import, a fixed-height button, and an unprotected bottom sheet. [After.kt](https://kamehamehacoder.github.io/jetpack-compose-antislop/audit.html?example=after) clears all three. Each finding opens its exact source line.
+
+[Try Compose Studio](https://kamehamehacoder.github.io/jetpack-compose-antislop/compose-studio.html) · [Quick start](#quick-start) · [Install the Kotlin kit](#install-the-kotlin-kit) · [Release notes](CHANGELOG.md)
 
 ## Quick start
 
@@ -67,16 +69,14 @@ On Windows, use `gradlew.bat`. Choose `expressiveDebug` to run the nine-file kit
 
 ## See the auditor work
 
-The [browser auditor](https://kamehamehacoder.github.io/jetpack-compose-antislop/audit.html) runs the same Python checker on a pasted Kotlin file. Choose a finding to jump to its line, or copy the setup commands for your project.
+The browser runs the same Python checker on a pasted Kotlin file. You can also copy the skill install command or the pinned GitHub Actions workflow from the [browser auditor](https://kamehamehacoder.github.io/jetpack-compose-antislop/audit.html).
 
-Compare the same library filter flow [before](examples/audit/Before.kt) and [after](examples/audit/After.kt). The auditor finds a Material 2 import, a fixed-height button, and a sheet that bypasses the shared inset and scroll handling. The revised screen uses Material 3 typography, a control that can grow, and the shared sheet.
+To run the same example locally, audit [Before.kt](examples/audit/Before.kt) and [After.kt](examples/audit/After.kt).
 
 ```sh
 python3 skills/jetpack-compose-antislop/scripts/audit_compose.py examples/audit/Before.kt
 python3 skills/jetpack-compose-antislop/scripts/audit_compose.py examples/audit/After.kt --fail-on-warning
 ```
-
-The first command exits with two errors and one warning. The second passes with zero findings.
 
 Run it on your own Kotlin source. The auditor requires Python 3.8 or newer.
 

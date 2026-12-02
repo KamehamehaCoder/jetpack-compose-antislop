@@ -71,6 +71,15 @@ function renderReport(report) {
   findings.hidden = false;
 }
 
+function syncExampleUrl() {
+  const url = new URL(location.href);
+  if (example) url.searchParams.set('example', example);
+  else url.searchParams.delete('example');
+  if (example && version.value !== '1.5.0') url.searchParams.set('material3', version.value);
+  else url.searchParams.delete('material3');
+  if (url.href !== location.href) history.replaceState(history.state, '', url);
+}
+
 function selectExample(name) {
   const sample = preview.examples[name];
   example = name;
@@ -81,6 +90,7 @@ function selectExample(name) {
   source.scrollLeft = 0;
   for (const button of samples) button.setAttribute('aria-pressed', String(button.dataset.example === name));
   renderReport(sample.reports[version.value]);
+  syncExampleUrl();
 }
 
 function sourceChanged() {
@@ -88,6 +98,7 @@ function sourceChanged() {
   sourcePath.setCustomValidity('');
   for (const button of samples) button.setAttribute('aria-pressed', 'false');
   showStatus('Run the audit to check the current source.');
+  syncExampleUrl();
 }
 
 function runAudit(path) {
@@ -148,8 +159,10 @@ for (const button of samples) button.addEventListener('click', () => selectExamp
 source.addEventListener('input', sourceChanged);
 sourcePath.addEventListener('input', sourceChanged);
 version.addEventListener('change', () => {
-  if (example) renderReport(preview.examples[example].reports[version.value]);
-  else sourceChanged();
+  if (example) {
+    renderReport(preview.examples[example].reports[version.value]);
+    syncExampleUrl();
+  } else sourceChanged();
 });
 
 for (const button of copyButtons) {
@@ -174,7 +187,11 @@ try {
   const response = await fetch('./audit-preview.json');
   if (!response.ok) throw new Error('Examples unavailable');
   preview = await response.json();
-  selectExample('before');
+  const params = new URLSearchParams(location.search);
+  const requestedExample = params.get('example');
+  const requestedVersion = params.get('material3');
+  if ([...version.options].some((option) => option.value === requestedVersion)) version.value = requestedVersion;
+  selectExample(Object.hasOwn(preview.examples, requestedExample) ? requestedExample : 'before');
   for (const button of [runButton, ...samples, ...copyButtons]) button.disabled = false;
   for (const button of copyButtons) {
     const name = button.dataset.copy;
