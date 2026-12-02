@@ -108,7 +108,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
-      - uses: KamehamehaCoder/jetpack-compose-antislop@1aae76d33f0d5aefa8bb5bda8e6e230607d968c0 # v1.0.0
+      - uses: KamehamehaCoder/jetpack-compose-antislop@7cdccc34757392fcbb3f81b828c87b8d74138432 # Baseline support
         with:
           path: app/src/main
           fail-on-warning: 'true'
