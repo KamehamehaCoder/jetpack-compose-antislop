@@ -184,7 +184,7 @@ for (const button of copyButtons) {
 }
 
 try {
-  const response = await fetch('./audit-preview.json');
+  const response = await fetch('./audit-preview.json', { cache: 'no-cache' });
   if (!response.ok) throw new Error('Examples unavailable');
   preview = await response.json();
   const params = new URLSearchParams(location.search);
