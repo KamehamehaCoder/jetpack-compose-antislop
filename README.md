@@ -40,11 +40,11 @@ From your Android project, use the installer from the installed skill or a clone
 
 ```sh
 python3 ../jetpack-compose-antislop/skills/jetpack-compose-antislop/scripts/install_kit.py \
-  --dest app/src/main/java --package com.example.app.core.designsystem \
+  --dest app/src/main/java --package dev.composeantislop.catalog.core.designsystem \
   --material3 1.5.0 --with-pattern library-filters --dry-run
 ```
 
-Set `--dest` to your module's Kotlin source root, and replace `com.example.app` with its namespace. Remove `--dry-run` to install. The installer rewrites package declarations and kit imports, keeps identical files, and lists any conflicting files before it writes. For Material 3 1.4, pass the resolved 1.4 version and omit `--with-pattern`.
+Set `--dest` to your module's Kotlin source root and replace `dev.composeantislop.catalog` with your module's namespace. Remove `--dry-run` to install. The installer rewrites package declarations and kit imports, keeps identical files, and lists any conflicting files before it writes. For Material 3 1.4, pass the resolved 1.4 version and omit `--with-pattern`.
 
 The Expressive kit includes [an example using the theme and Library Filters](android/kit-smoke/src/expressive/kotlin/dev/composeantislop/kitsmoke/InstalledKit.kt). The baseline has [a theme and bottom-sheet example](android/kit-smoke/src/baseline/kotlin/dev/composeantislop/kitsmoke/InstalledKit.kt). Adjust the imports to match your chosen package. The [Android workflow](.github/workflows/android-catalog.yml) installs, audits, and compiles both examples in a separate module.
 

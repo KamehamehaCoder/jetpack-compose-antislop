@@ -2,7 +2,7 @@
   "examples": {
     "after": {
       "path": "examples/audit/After.kt",
-      "source": "package example.audit\n\nimport androidx.compose.foundation.layout.Arrangement\nimport androidx.compose.foundation.layout.Column\nimport androidx.compose.foundation.layout.heightIn\nimport androidx.compose.foundation.layout.padding\nimport androidx.compose.foundation.rememberScrollState\nimport androidx.compose.foundation.verticalScroll\nimport androidx.compose.material3.Button\nimport androidx.compose.material3.ExperimentalMaterial3Api\nimport androidx.compose.material3.MaterialTheme\nimport androidx.compose.material3.Text\nimport androidx.compose.runtime.Composable\nimport androidx.compose.runtime.getValue\nimport androidx.compose.runtime.mutableStateOf\nimport androidx.compose.runtime.saveable.rememberSaveable\nimport androidx.compose.runtime.setValue\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.unit.dp\nimport core.designsystem.AppModalBottomSheet\nimport core.designsystem.AppSpacing\n\n@OptIn(ExperimentalMaterial3Api::class)\n@Composable\nfun LibrarySettingsAfter() {\n    var downloadedOnly by rememberSaveable { mutableStateOf(false) }\n    var showFilters by rememberSaveable { mutableStateOf(false) }\n\n    Column(\n        modifier = Modifier.padding(AppSpacing.lg),\n        verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)\n    ) {\n        Text(\n            text = if (downloadedOnly) \"Downloaded titles\" else \"All titles\",\n            style = MaterialTheme.typography.titleMedium\n        )\n        Button(onClick = { showFilters = true }, modifier = Modifier.heightIn(min = 48.dp)) {\n            Text(\"Filters\")\n        }\n    }\n\n    if (showFilters) {\n        AppModalBottomSheet(onDismissRequest = { showFilters = false }) {\n            Column(Modifier.verticalScroll(rememberScrollState()).padding(AppSpacing.lg)) {\n                Button(onClick = {\n                    downloadedOnly = !downloadedOnly\n                    showFilters = false\n                }) {\n                    Text(if (downloadedOnly) \"Show all titles\" else \"Show downloads only\")\n                }\n            }\n        }\n    }\n}\n",
+      "source": "import androidx.compose.foundation.layout.Arrangement\nimport androidx.compose.foundation.layout.Column\nimport androidx.compose.foundation.layout.heightIn\nimport androidx.compose.foundation.layout.padding\nimport androidx.compose.foundation.rememberScrollState\nimport androidx.compose.foundation.verticalScroll\nimport androidx.compose.material3.Button\nimport androidx.compose.material3.ExperimentalMaterial3Api\nimport androidx.compose.material3.MaterialTheme\nimport androidx.compose.material3.Text\nimport androidx.compose.runtime.Composable\nimport androidx.compose.runtime.getValue\nimport androidx.compose.runtime.mutableStateOf\nimport androidx.compose.runtime.saveable.rememberSaveable\nimport androidx.compose.runtime.setValue\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.unit.dp\nimport core.designsystem.AppModalBottomSheet\nimport core.designsystem.AppSpacing\n\n@OptIn(ExperimentalMaterial3Api::class)\n@Composable\nfun LibrarySettingsAfter() {\n    var downloadedOnly by rememberSaveable { mutableStateOf(false) }\n    var showFilters by rememberSaveable { mutableStateOf(false) }\n\n    Column(\n        modifier = Modifier.padding(AppSpacing.lg),\n        verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)\n    ) {\n        Text(\n            text = if (downloadedOnly) \"Downloaded titles\" else \"All titles\",\n            style = MaterialTheme.typography.titleMedium\n        )\n        Button(onClick = { showFilters = true }, modifier = Modifier.heightIn(min = 48.dp)) {\n            Text(\"Filters\")\n        }\n    }\n\n    if (showFilters) {\n        AppModalBottomSheet(onDismissRequest = { showFilters = false }) {\n            Column(Modifier.verticalScroll(rememberScrollState()).padding(AppSpacing.lg)) {\n                Button(onClick = {\n                    downloadedOnly = !downloadedOnly\n                    showFilters = false\n                }) {\n                    Text(if (downloadedOnly) \"Show all titles\" else \"Show downloads only\")\n                }\n            }\n        }\n    }\n}\n",
       "reports": {
         "1.5.0": {
           "summary": {
@@ -24,7 +24,7 @@
     },
     "before": {
       "path": "examples/audit/Before.kt",
-      "source": "package example.audit\n\nimport androidx.compose.foundation.layout.Column\nimport androidx.compose.foundation.layout.height\nimport androidx.compose.foundation.rememberScrollState\nimport androidx.compose.foundation.verticalScroll\nimport androidx.compose.material.Text\nimport androidx.compose.material3.Button\nimport androidx.compose.material3.ExperimentalMaterial3Api\nimport androidx.compose.material3.ModalBottomSheet\nimport androidx.compose.runtime.Composable\nimport androidx.compose.runtime.getValue\nimport androidx.compose.runtime.mutableStateOf\nimport androidx.compose.runtime.saveable.rememberSaveable\nimport androidx.compose.runtime.setValue\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.unit.dp\n\n@OptIn(ExperimentalMaterial3Api::class)\n@Composable\nfun LibrarySettingsBefore() {\n    var downloadedOnly by rememberSaveable { mutableStateOf(false) }\n    var showFilters by rememberSaveable { mutableStateOf(false) }\n\n    Column {\n        Text(if (downloadedOnly) \"Downloaded titles\" else \"All titles\")\n        Button(onClick = { showFilters = true }, modifier = Modifier.height(48.dp)) {\n            Text(\"Filters\")\n        }\n    }\n\n    if (showFilters) {\n        ModalBottomSheet(onDismissRequest = { showFilters = false }) {\n            Column(Modifier.verticalScroll(rememberScrollState())) {\n                Button(onClick = {\n                    downloadedOnly = !downloadedOnly\n                    showFilters = false\n                }) {\n                    Text(if (downloadedOnly) \"Show all titles\" else \"Show downloads only\")\n                }\n            }\n        }\n    }\n}\n",
+      "source": "import androidx.compose.foundation.layout.Column\nimport androidx.compose.foundation.layout.height\nimport androidx.compose.foundation.rememberScrollState\nimport androidx.compose.foundation.verticalScroll\nimport androidx.compose.material.Text\nimport androidx.compose.material3.Button\nimport androidx.compose.material3.ExperimentalMaterial3Api\nimport androidx.compose.material3.ModalBottomSheet\nimport androidx.compose.runtime.Composable\nimport androidx.compose.runtime.getValue\nimport androidx.compose.runtime.mutableStateOf\nimport androidx.compose.runtime.saveable.rememberSaveable\nimport androidx.compose.runtime.setValue\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.unit.dp\n\n@OptIn(ExperimentalMaterial3Api::class)\n@Composable\nfun LibrarySettingsBefore() {\n    var downloadedOnly by rememberSaveable { mutableStateOf(false) }\n    var showFilters by rememberSaveable { mutableStateOf(false) }\n\n    Column {\n        Text(if (downloadedOnly) \"Downloaded titles\" else \"All titles\")\n        Button(onClick = { showFilters = true }, modifier = Modifier.height(48.dp)) {\n            Text(\"Filters\")\n        }\n    }\n\n    if (showFilters) {\n        ModalBottomSheet(onDismissRequest = { showFilters = false }) {\n            Column(Modifier.verticalScroll(rememberScrollState())) {\n                Button(onClick = {\n                    downloadedOnly = !downloadedOnly\n                    showFilters = false\n                }) {\n                    Text(if (downloadedOnly) \"Show all titles\" else \"Show downloads only\")\n                }\n            }\n        }\n    }\n}\n",
       "reports": {
         "1.5.0": {
           "summary": {
@@ -35,21 +35,21 @@
           "findings": [
             {
               "file": "examples/audit/Before.kt",
-              "line": 7,
+              "line": 5,
               "rule": "M2_IMPORT",
               "severity": "ERROR",
               "message": "Deprecated Material 2 import. Migrate exclusively to androidx.compose.material3.*"
             },
             {
               "file": "examples/audit/Before.kt",
-              "line": 27,
+              "line": 25,
               "rule": "FIXED_TEXT_CONTAINER_HEIGHT",
               "severity": "WARN",
               "message": "Use heightIn(min = ...) so the control can grow with large text."
             },
             {
               "file": "examples/audit/Before.kt",
-              "line": 33,
+              "line": 31,
               "rule": "UNPROTECTED_BOTTOM_SHEET",
               "severity": "WARN",
               "message": "Review inset ownership and nested scrolling in this sheet. The design kit includes a sheet wrapper for this."
@@ -65,21 +65,21 @@
           "findings": [
             {
               "file": "examples/audit/Before.kt",
-              "line": 7,
+              "line": 5,
               "rule": "M2_IMPORT",
               "severity": "ERROR",
               "message": "Deprecated Material 2 import. Migrate exclusively to androidx.compose.material3.*"
             },
             {
               "file": "examples/audit/Before.kt",
-              "line": 27,
+              "line": 25,
               "rule": "FIXED_TEXT_CONTAINER_HEIGHT",
               "severity": "WARN",
               "message": "Use heightIn(min = ...) so the control can grow with large text."
             },
             {
               "file": "examples/audit/Before.kt",
-              "line": 33,
+              "line": 31,
               "rule": "UNPROTECTED_BOTTOM_SHEET",
               "severity": "WARN",
               "message": "Review inset ownership and nested scrolling in this sheet. The design kit includes a sheet wrapper for this."

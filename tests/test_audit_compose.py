@@ -118,7 +118,7 @@ fun Content(vm: LibraryViewModel) {
 
     def test_viewmodel_lookups_use_screen_scope_and_handle_generics(self):
         source = '''import androidx.lifecycle.viewmodel.compose.viewModel
-import example.LibraryViewModel
+import dev.composeantislop.library.LibraryViewModel
 @Composable
 fun LibraryRoute(vm: LibraryViewModel = hiltViewModel()) {
     LibraryScreen(vm.state)

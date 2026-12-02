@@ -22,7 +22,7 @@ def kotlin_package(value):
             or part in HARD_KEYWORDS
             or not part.strip("_")
         ):
-            raise argparse.ArgumentTypeError("expected a plain Kotlin package, such as com.example.app.designsystem")
+            raise argparse.ArgumentTypeError("expected a Kotlin package made of identifiers separated by dots")
     return value
 
 

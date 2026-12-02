@@ -18,7 +18,7 @@ class KitInstallerTest(unittest.TestCase):
         workspace = TemporaryDirectory()
         self.addCleanup(workspace.cleanup)
         self.source = Path(workspace.name) / "app/src/main/java"
-        self.package = "com.example.sample.designsystem"
+        self.package = "dev.composeantislop.kitsmoke.designsystem"
         self.destination = self.source.joinpath(*self.package.split("."))
 
     def install(self, version, *options, package=None):
@@ -59,7 +59,7 @@ class KitInstallerTest(unittest.TestCase):
         for result in (
             self.install("1.4", "--with-pattern", "library-filters"),
             self.install("1.3.2"),
-            self.install("1.5.0", package="com.example.class"),
+            self.install("1.5.0", package=f"{self.package}.class"),
         ):
             self.assertNotEqual(result.returncode, 0, result.stdout)
         self.assertFalse(self.source.exists())
@@ -67,7 +67,7 @@ class KitInstallerTest(unittest.TestCase):
     def test_conflict_prevents_writing_the_other_files(self):
         self.destination.mkdir(parents=True)
         edited = self.destination / "AppTypographyPresets.kt"
-        edited.write_text("package com.example.sample.designsystem\n\nclass MyStyle\n", encoding="utf-8")
+        edited.write_text(f"package {self.package}\n\nclass MyStyle\n", encoding="utf-8")
         for options in ((), ("--dry-run",)):
             result = self.install("1.5.0", *options)
             self.assertNotEqual(result.returncode, 0, result.stdout)
