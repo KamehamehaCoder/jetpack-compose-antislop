@@ -1,0 +1,33 @@
+name: Audit finding
+description: Report a false positive or a missed finding in the Compose auditor.
+body:
+  - type: input
+    id: setup
+    attributes:
+      label: Where you ran the audit
+      description: Include the browser, CLI, or GitHub Action and the release or commit if available.
+      placeholder: Browser auditor on GitHub Pages
+    validations:
+      required: true
+  - type: input
+    id: material3
+    attributes:
+      label: Material 3 version
+      placeholder: 1.5.0
+    validations:
+      required: true
+  - type: textarea
+    id: kotlin
+    attributes:
+      label: Kotlin example
+      description: Include the relative filename and the smallest snippet that reproduces the result. Remove private code and data.
+      render: kotlin
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual result
+      description: Include the rule ID and line number if the auditor reported a finding.
+    validations:
+      required: true

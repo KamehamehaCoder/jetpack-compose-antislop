@@ -52,16 +52,42 @@ val label = """first line
 🔥 on the next line"""
 '''), [("UI_EMOJI_BANNED", 5)])
 
-    def test_wrapped_and_unprotected_sheets(self):
-        self.assertEqual(self.findings("Filter.kt", "AppModalBottomSheet(onDismissRequest = {}) {}"), [])
-        result = self.findings("Filter.kt", '''fun FilterSheet() {
-    val guard = object : NestedScrollConnection {}
-    ModalBottomSheet(contentWindowInsets = { WindowInsets(0.dp) }) {
-        Column(Modifier.nestedScroll(guard)) {}
+    def test_simple_sheet_ignores_scroll_outside_its_content(self):
+        self.assertEqual(self.findings("Filter.kt", '''fun FilterSheet() {
+    ModalBottomSheet(onDismissRequest = { refresh() }, dragHandle = {
+        Column(Modifier.verticalScroll(scrollState)) {}
+    }) {
+        Text("LazyColumn() is an example")
+        // Column(Modifier.verticalScroll(scrollState)) {}
+        Button(onClick = { hideSheet() }) { Text("Done") }
     }
-    ModalBottomSheet(onDismissRequest = {}) {}
-}''')
-        self.assertEqual(result, [("UNPROTECTED_BOTTOM_SHEET", 6)])
+    LazyColumn { item { Text("Outside the sheet") } }
+}'''), [])
+
+    def test_scrollable_sheet_checks_its_own_insets_and_guard(self):
+        source = '''fun FilterSheet() {
+    val guard = object : NestedScrollConnection {}
+    Column(Modifier.nestedScroll(guard)) {}
+    ModalBottomSheet(onDismissRequest = {}, contentWindowInsets = { WindowInsets(0.dp) }) {
+        Column(Modifier.verticalScroll(scrollState)) {}
+    }
+    ModalBottomSheet(
+        onDismissRequest = {},
+        content = { LazyVerticalGrid(columns = columns) { item { Text("Filter") } } }
+    )
+    ModalBottomSheet(onDismissRequest = {}, contentWindowInsets = { WindowInsets(0.dp) }) {
+        Column(Modifier.nestedScroll(guard)) { LazyColumn {} }
+    }
+    AppModalBottomSheet(onDismissRequest = {}) { LazyColumn {} }
+}'''
+        path = self.fixture("Filter.kt", source)
+        status, payload = self.audit(path)
+        self.assertEqual(status, 0)
+        self.assertEqual(self.audit(path, "--fail-on-warning")[0], 1)
+        self.assertEqual([(item["rule"], item["line"], item["severity"]) for item in payload["findings"]], [
+            ("UNPROTECTED_BOTTOM_SHEET", 4, "WARN"),
+            ("UNPROTECTED_BOTTOM_SHEET", 7, "WARN"),
+        ])
 
     def test_migration_rules(self):
         self.assertEqual(self.findings("Legacy.kt", '''import androidx.compose.material.Text
@@ -84,10 +110,45 @@ fun Content(vm: LibraryViewModel) {
     val state by vm.state.collectAsState()
 }'''
         self.assertEqual(self.findings("LibraryScreen.kt", source), [
-            ("DATA_LAYER_IN_UI", 1), ("VIEWMODEL_IN_STATELESS_SCREEN", 3), ("COLLECT_WITHOUT_LIFECYCLE", 4),
+            ("DATA_LAYER_IN_UI", 1), ("COLLECT_WITHOUT_LIFECYCLE", 4),
         ])
         self.assertEqual(self.findings("LibraryRoute.kt", source.replace("collectAsState()", "collectAsStateWithLifecycle()")),
                          [("DATA_LAYER_IN_UI", 1)])
+
+    def test_viewmodel_lookups_use_screen_scope_and_handle_generics(self):
+        source = '''import androidx.lifecycle.viewmodel.compose.viewModel
+import example.LibraryViewModel
+@Composable
+fun LibraryRoute(vm: LibraryViewModel = hiltViewModel()) {
+    LibraryScreen(vm.state)
+}
+@Composable
+fun LibraryScreen(state: LibraryUiState) {
+    val display: CardViewModel = state.header
+    Text(display.title)
+}
+@Composable
+fun SearchScreen() {
+    val model = viewModel<
+        SearchStateHolder
+    >()
+}
+@Composable
+fun PlayerScreen(state: PlayerStateHolder = hiltViewModel()) = Text(state.title)
+@Composable
+fun SettingsScreen(): Unit = Render(
+    koinViewModel<SettingsStateHolder>()
+)
+@Composable
+fun SettingsRoute() = Render(viewModel<SettingsStateHolder>())
+'''
+        status, payload = self.audit(self.fixture("Navigation.kt", source))
+        self.assertEqual(status, 0)
+        self.assertEqual([(item["rule"], item["line"], item["severity"]) for item in payload["findings"]], [
+            ("VIEWMODEL_IN_STATELESS_SCREEN", 14, "WARN"),
+            ("VIEWMODEL_IN_STATELESS_SCREEN", 19, "WARN"),
+            ("VIEWMODEL_IN_STATELESS_SCREEN", 22, "WARN"),
+        ])
 
     def test_fixed_control_height_and_safe_spacers(self):
         result = self.findings("Settings.kt", '''Button(onClick = { Modifier.height(2.dp) },
@@ -130,7 +191,7 @@ val c = MaterialShapes.Pill
         after, _ = self.audit(ROOT / "examples" / "audit" / "After.kt", "--fail-on-warning")
         self.assertEqual(before, 1)
         self.assertEqual(after, 0)
-        self.assertEqual(payload["summary"], {"ERROR": 2, "WARN": 1, "INFO": 0})
+        self.assertEqual(payload["summary"], {"ERROR": 1, "WARN": 2, "INFO": 0})
         self.assertEqual({finding["rule"] for finding in payload["findings"]}, {
             "M2_IMPORT", "FIXED_TEXT_CONTAINER_HEIGHT", "UNPROTECTED_BOTTOM_SHEET",
         })

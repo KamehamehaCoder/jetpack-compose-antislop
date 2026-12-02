@@ -8,7 +8,7 @@
 
 **Catch Jetpack Compose UI problems before review.** Audit Kotlin in your browser or CI, then build with a Material 3 Expressive starter kit and coding-agent skill.
 
-Try the library example. [Before.kt](https://kamehamehacoder.github.io/jetpack-compose-antislop/audit.html?example=before) flags a Material 2 import, a fixed-height button, and an unprotected bottom sheet. [After.kt](https://kamehamehacoder.github.io/jetpack-compose-antislop/audit.html?example=after) clears all three. Each finding opens its exact source line.
+Try the library example. [Before.kt](https://kamehamehacoder.github.io/jetpack-compose-antislop/audit.html?example=before) flags a Material 2 import, a fixed-height button, and a scrollable bottom sheet that needs review. [After.kt](https://kamehamehacoder.github.io/jetpack-compose-antislop/audit.html?example=after) clears all three. Each finding opens its exact source line.
 
 [Try Compose Studio](https://kamehamehacoder.github.io/jetpack-compose-antislop/compose-studio.html) · [Quick start](#quick-start) · [Install the Kotlin kit](#install-the-kotlin-kit) · [Release notes](CHANGELOG.md)
 
@@ -85,7 +85,9 @@ python3 skills/jetpack-compose-antislop/scripts/audit_compose.py app/src/main/ja
 python3 skills/jetpack-compose-antislop/scripts/audit_compose.py app/src/main/java --json --fail-on-warning
 ```
 
-The auditor checks Material API migrations, sheet insets and nested scroll, ViewModels in `*Screen.kt`, data-layer imports in composables, fixed-height text controls, and excessive expressive shape use. By default, errors return exit code `1`. `--fail-on-warning` makes warnings fail CI as well.
+The auditor checks Material API migrations, scrollable modal sheets, ViewModel lookups in functions named `…Screen`, data-layer imports in composables, fixed-height text controls, and excessive expressive shape use. The sheet warning uses vertical scrolling visible in the sheet's Kotlin body. Verify gestures and inset behavior on a device.
+
+By default, errors return exit code `1`. `--fail-on-warning` makes warnings fail CI as well. If the auditor flags valid code or misses a problem, [report it with a small Kotlin example](https://github.com/KamehamehaCoder/jetpack-compose-antislop/issues/new?template=audit-finding.yml).
 
 ### Add it to a GitHub Actions workflow
 

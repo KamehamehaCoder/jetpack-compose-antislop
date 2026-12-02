@@ -2,6 +2,8 @@ package example.audit
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.Text
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -29,11 +31,13 @@ fun LibrarySettingsBefore() {
 
     if (showFilters) {
         ModalBottomSheet(onDismissRequest = { showFilters = false }) {
-            Button(onClick = {
-                downloadedOnly = !downloadedOnly
-                showFilters = false
-            }) {
-                Text(if (downloadedOnly) "Show all titles" else "Show downloads only")
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Button(onClick = {
+                    downloadedOnly = !downloadedOnly
+                    showFilters = false
+                }) {
+                    Text(if (downloadedOnly) "Show all titles" else "Show downloads only")
+                }
             }
         }
     }

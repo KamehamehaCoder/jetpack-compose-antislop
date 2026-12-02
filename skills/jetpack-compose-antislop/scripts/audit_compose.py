@@ -117,10 +117,20 @@ COLOR_EXEMPT_FILES = {"Color.kt", "Theme.kt", "Type.kt", "Shape.kt", "Palette.kt
 COLOR_RULES = {"HARDCODED_HEX_COLOR", "HARDCODED_RAW_COLOR"}
 IGNORED_DIRS = {"build", ".gradle", ".git", ".idea"}
 DATA_IMPORT_RE = re.compile(r"^\s*import\s+(?:androidx\.room\.|retrofit2\.|okhttp3\.|android\.content\.SharedPreferences\b)")
-VIEWMODEL_RE = re.compile(r"\b(?:\w*ViewModel\b|(?:hiltViewModel|koinViewModel|viewModel)\s*\()")
 COMPOSABLE_RE = re.compile(r"@(?:androidx\.compose\.runtime\.)?Composable\b")
+SCREEN_FUNCTION_RE = re.compile(r"\bfun\s+(?:\w+\.)*\w*Screen\s*\(")
+SCREEN_BODY_RE = re.compile(r"\s*(?::\s*(?:kotlin\.)?Unit\s*)?(?P<start>\{|=\s*)")
+VIEWMODEL_FACTORY_RE = re.compile(r"\b(?:hiltViewModel|koinViewModel|viewModel)\s*(?:<[^<>{}()]+>\s*)?\(")
 SHEET_RE = re.compile(r"\bModalBottomSheet\s*\(")
-ZERO_INSETS_RE = re.compile(r"\bcontentWindowInsets\s*=\s*\{\s*WindowInsets\s*\(\s*0(?:\.dp)?\s*\)")
+ZERO_INSETS_RE = re.compile(r"\s*contentWindowInsets\s*=\s*\{\s*WindowInsets\s*\(\s*0(?:\.dp)?\s*\)")
+SHEET_CONTENT_RE = re.compile(r"\s*content\s*=")
+VERTICAL_SCROLL_RE = re.compile(
+    r"\.\s*verticalScroll\s*\(|\b(?:LazyColumn|LazyVerticalGrid|LazyVerticalStaggeredGrid|VerticalPager)\s*[({]"
+)
+NESTED_SCROLL_RE = re.compile(r"\.\s*nestedScroll\s*\(")
+BRACE_RE = re.compile(r"[{}]")
+TRAILING_LAMBDA_RE = re.compile(r"\s*\{")
+EXPRESSION_DELIMITER_RE = re.compile(r"[()\[\]{};\n]")
 TEXT_CONTAINER_RE = re.compile(r"\b(?:Row|Button|FilledTonalButton|OutlinedButton|TextButton|ListItem)\s*\(")
 MODIFIER_ARGUMENT_RE = re.compile(r"\s*modifier\s*=")
 FIXED_HEIGHT_RE = re.compile(r"\.\s*height\s*\(")
@@ -185,6 +195,28 @@ def _arguments(code: str, start: int):
             depth -= 1
 
 
+def _closing_brace(code: str, start: int) -> int:
+    depth = 1
+    for brace in BRACE_RE.finditer(code, start):
+        depth += 1 if brace.group() == "{" else -1
+        if depth == 0:
+            return brace.start()
+    return len(code)
+
+
+def _expression_end(code: str, start: int) -> int:
+    depth = 0
+    for delimiter in EXPRESSION_DELIMITER_RE.finditer(code, start):
+        symbol = delimiter.group()
+        if depth == 0 and symbol in ")]};\n":
+            return delimiter.start()
+        if symbol in "([{":
+            depth += 1
+        elif symbol in ")]}":
+            depth -= 1
+    return len(code)
+
+
 def scan_file(file_path: Path, material3: tuple[int, int, int] = (1, 5, 0)) -> list[dict]:
     try:
         source = file_path.read_text(encoding="utf-8", errors="replace")
@@ -199,7 +231,6 @@ def scan_file(file_path: Path, material3: tuple[int, int, int] = (1, 5, 0)) -> l
         design_system and file_path.name.endswith(("Color.kt", "Theme.kt", "Type.kt", "Shape.kt", "Palette.kt"))
     )
     composable_file = bool(COMPOSABLE_RE.search(code))
-    screen_file = file_path.name.endswith("Screen.kt")
 
     def line_at(offset: int) -> int:
         return bisect_right(newline_offsets, offset) + 1
@@ -241,15 +272,48 @@ def scan_file(file_path: Path, material3: tuple[int, int, int] = (1, 5, 0)) -> l
                 report(number, rule_id, severity, message)
         if composable_file and DATA_IMPORT_RE.search(line):
             report(number, "DATA_LAYER_IN_UI", "ERROR", "Pass UI state into composables and access data in the data layer.")
-        if screen_file and VIEWMODEL_RE.search(line):
-            report(number, "VIEWMODEL_IN_STATELESS_SCREEN", "ERROR", "Keep the ViewModel in a Route or navigation destination.")
 
-    has_scroll_guard = bool(re.search(r"\bNestedScrollConnection\b", code) and re.search(r"\.\s*nestedScroll\s*\(", code))
+    if composable_file:
+        lookup_lines = set()
+        for screen in SCREEN_FUNCTION_RE.finditer(code):
+            parameters = list(_arguments(code, screen.end()))
+            if not parameters:
+                continue
+            last_start, last_parameter = parameters[-1]
+            close = last_start + len(last_parameter)
+            if code[close:close + 1] != ")":
+                continue
+            body = SCREEN_BODY_RE.match(code, close + 1)
+            end = close
+            if body:
+                end_body = _closing_brace if body["start"] == "{" else _expression_end
+                end = end_body(code, body.end())
+            lookup_lines.update(
+                line_at(match.start()) for match in VIEWMODEL_FACTORY_RE.finditer(code, screen.end(), end)
+            )
+        for line in sorted(lookup_lines):
+            report(line, "VIEWMODEL_IN_STATELESS_SCREEN", "WARN",
+                   "For a stateless screen, obtain the ViewModel in the route and pass state and callbacks in.")
+
     for sheet in SHEET_RE.finditer(code):
-        has_zero_insets = any(ZERO_INSETS_RE.search(arg) for _, arg in _arguments(code, sheet.end()))
-        if not (has_zero_insets and has_scroll_guard):
-            report(line_at(sheet.start()), "UNPROTECTED_BOTTOM_SHEET", "ERROR",
-                   "Route modal sheets through AppModalBottomSheet for inset and nested-scroll handling.")
+        arguments = list(_arguments(code, sheet.end()))
+        if not arguments:
+            continue
+        last_start, last_argument = arguments[-1]
+        close = last_start + len(last_argument)
+        if code[close:close + 1] != ")":
+            continue
+        content = next((arg for _, arg in arguments if SHEET_CONTENT_RE.match(arg)), None)
+        if content is None:
+            opening = TRAILING_LAMBDA_RE.match(code, close + 1)
+            content = code[opening.end():_closing_brace(code, opening.end())] if opening else ""
+        if not VERTICAL_SCROLL_RE.search(content):
+            continue
+        has_zero_insets = any(ZERO_INSETS_RE.match(arg) for _, arg in arguments)
+        if not (has_zero_insets and NESTED_SCROLL_RE.search(content)):
+            report(line_at(sheet.start()), "UNPROTECTED_BOTTOM_SHEET", "WARN",
+                   "Review inset ownership and nested scrolling in this sheet. "
+                   "The design kit includes a sheet wrapper for this.")
 
     for container in TEXT_CONTAINER_RE.finditer(code):
         for start, argument in _arguments(code, container.end()):
