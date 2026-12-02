@@ -28,6 +28,7 @@ class ComposeAuditTest(unittest.TestCase):
     def audit(self, path, *args):
         result = subprocess.run(
             [sys.executable, str(AUDITOR), str(path), "--json", *args],
+            cwd=self.root,
             capture_output=True,
             text=True,
             check=False,
@@ -178,6 +179,83 @@ val c = MaterialShapes.Pill
         self.assertEqual(default_code, 0)
         self.assertEqual(strict_code, 1)
         self.assertEqual(payload["summary"], {"ERROR": 0, "WARN": 1, "INFO": 0})
+
+    def test_baseline_survives_line_shifts_and_counts_duplicate_findings(self):
+        line = "val motion = tween(300)\n"
+        path = self.fixture("src/Motion.kt", line * 2)
+        baseline = self.root / "baseline.json"
+        status, payload = self.audit(self.root / "src", "--write-baseline", str(baseline), "--fail-on-warning")
+        self.assertEqual((status, payload["baseline"]), (0, {"recorded": 2}))
+        snapshot = baseline.read_bytes()
+        entry, = json.loads(snapshot)["findings"]
+        self.assertEqual((entry["file"], entry["count"]), ("src/Motion.kt", 2))
+        self.assertNotIn(line.strip(), snapshot.decode())
+
+        path.write_text("// Shift the existing findings.\n\n    " + line * 2, encoding="utf-8")
+        self.audit(self.root / "src", "--write-baseline", str(baseline))
+        self.assertEqual(baseline.read_bytes(), snapshot)
+        status, payload = self.audit(self.root / "src", "--baseline", str(baseline), "--fail-on-warning")
+        self.assertEqual((status, payload["baseline"], payload["findings"]), (0, {"matched": 2, "stale": 0}, []))
+
+        path.write_text("\n\n" + line * 3, encoding="utf-8")
+        status, payload = self.audit(self.root / "src", "--baseline", str(baseline), "--fail-on-warning")
+        self.assertEqual(status, 1)
+        self.assertEqual(payload["baseline"], {"matched": 2, "stale": 0})
+        self.assertEqual([(item["line"], item["rule"]) for item in payload["findings"]], [(5, "HARDCODED_TWEEN")])
+        self.assertNotIn("fingerprint", payload["findings"][0])
+        self.assertEqual(self.audit(self.root / "src", "--baseline", str(baseline))[0], 0)
+
+    def test_baseline_reports_a_renamed_file_and_stale_entries(self):
+        path = self.fixture("src/Legacy.kt", "import androidx.compose.material.Text\n")
+        baseline = self.root / "baseline.json"
+        self.assertEqual(self.audit(path.parent, "--write-baseline", str(baseline))[0], 0)
+        path = path.rename(path.with_name("Renamed.kt"))
+        status, payload = self.audit(path.parent, "--baseline", str(baseline))
+        self.assertEqual((status, payload["baseline"]), (1, {"matched": 0, "stale": 1}))
+        self.assertEqual(Path(payload["findings"][0]["file"]).name, "Renamed.kt")
+        path.write_text("import androidx.compose.material3.Text\n", encoding="utf-8")
+        status, payload = self.audit(path.parent, "--baseline", str(baseline), "--fail-on-warning")
+        self.assertEqual((status, payload["baseline"], payload["findings"]), (0, {"matched": 0, "stale": 1}, []))
+
+    def test_baseline_reports_invalid_and_unused_ignore_directives(self):
+        path = self.fixture("src/Legacy.kt", "val duration = tween(300)\n")
+        baseline = self.root / "baseline.json"
+        self.audit(path.parent, "--write-baseline", str(baseline))
+        recorded = baseline.read_bytes()
+        self.fixture("src/Other.kt", '''// antislop-ignore: M2_IMPORT -- This directive is no longer needed.
+val title = "Library"
+// antislop-ignore: WRONG_RULE -- Fix the typo.
+val count = 1
+''')
+        status, payload = self.audit(path.parent, "--write-baseline", str(baseline))
+        self.assertEqual(status, 1)
+        self.assertEqual(baseline.read_bytes(), recorded)
+        self.assertEqual({entry["rule"] for entry in payload["findings"]}, {"INVALID_IGNORE", "UNUSED_IGNORE"})
+        self.assertEqual(self.audit(path.parent, "--baseline", str(baseline))[1], {
+            **payload, "baseline": {"matched": 1, "stale": 0},
+        })
+
+    def test_baseline_config_errors_fail_closed(self):
+        path = self.fixture("src/Legacy.kt", "import androidx.compose.material.Text\n")
+        baseline = self.root / "baseline.json"
+        command = [sys.executable, str(AUDITOR), "src", "--baseline", str(baseline)]
+
+        def assert_invalid(command, message):
+            result = subprocess.run(command, cwd=self.root, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 2, result.stdout)
+            self.assertIn(message, result.stderr)
+
+        assert_invalid(command, "baseline")
+        baseline.write_text('{"schema": 99}', encoding="utf-8")
+        assert_invalid(command, "unsupported baseline schema")
+        assert_invalid([*command[:3], "--write-baseline", str(baseline)], "unsupported baseline schema")
+        self.assertEqual(baseline.read_text(encoding="utf-8"), '{"schema": 99}')
+        baseline.unlink()
+        self.audit(path.parent, "--write-baseline", str(baseline))
+        assert_invalid([*command, "--material3", "1.4.0"], "baseline material3")
+        assert_invalid([*command[:2], str(path), *command[3:]], "baseline source")
+        assert_invalid([*command[:3], "--write-baseline", str(path)], "requires a .json output path")
+        self.assertEqual(path.read_text(encoding="utf-8"), "import androidx.compose.material.Text\n")
 
     def test_directory_excludes_build_output(self):
         self.fixture("build/Generated.kt", "val icon = \"🔥\"\n")

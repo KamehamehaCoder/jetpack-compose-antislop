@@ -9,12 +9,15 @@ Zero external dependencies (Python 3.8+).
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
 import sys
 from bisect import bisect_right
-from pathlib import Path
+from collections import Counter
+from pathlib import Path, PurePosixPath
+from tempfile import NamedTemporaryFile
 
 KOTLIN_TOKEN_RE = re.compile(
     r'(?P<block>/\*)|(?P<comment>//[^\n]*)|(?P<string>"""[\s\S]*?(?:"""|\Z)|"(?:\\[^\n]|[^"\\\n])*")'
@@ -147,6 +150,8 @@ MATERIAL3_15_RULES = {
     "LEGACY_MATERIAL_THEME",
 }
 UNSUPPORTED_SHEET_STATE_RE = re.compile(r"\brememberBottomSheetState\s*\(")
+BASELINE_SCHEMA = 1
+SEVERITIES = ("ERROR", "WARN", "INFO")
 
 
 def _block_end(source: str, start: int) -> int:
@@ -217,10 +222,14 @@ def _expression_end(code: str, start: int) -> int:
     return len(code)
 
 
-def scan_file(file_path: Path, material3: tuple[int, int, int] = (1, 5, 0)) -> list[dict]:
+def scan_file(
+    file_path: Path, material3: tuple[int, int, int] = (1, 5, 0), *, fingerprints: bool = False
+) -> list[dict]:
     try:
         source = file_path.read_text(encoding="utf-8", errors="replace")
     except OSError:
+        if fingerprints:
+            raise
         return []
 
     findings = []
@@ -339,6 +348,12 @@ def scan_file(file_path: Path, material3: tuple[int, int, int] = (1, 5, 0)) -> l
     for key in suppressions.keys() - used:
         visible.append(dict(file=str(file_path), line=suppressions[key], rule="UNUSED_IGNORE",
                             severity="WARN", message=f"No {key[1]} finding on the targeted line."))
+    if fingerprints:
+        source_lines = source.splitlines()
+        for item in visible:
+            if item["rule"] in RULE_IDS:
+                line = source_lines[item["line"] - 1].strip()
+                item["fingerprint"] = hashlib.sha256(line.encode("utf-8")).hexdigest()
     return sorted(visible, key=lambda item: (item["line"], item["rule"]))
 
 
@@ -368,6 +383,65 @@ def _print_annotations(findings: list[dict]) -> None:
         print(f"::{levels[item['severity']]} file={file_name},line={item['line']},title={item['rule']}::{message}")
 
 
+def _baseline_key(item: dict, root: Path) -> tuple[str, str, str, str]:
+    path = Path(os.path.abspath(item["file"])).relative_to(root).as_posix()
+    return path, item["rule"], item["severity"], item["fingerprint"]
+
+
+def _read_baseline(path: Path, scope: dict | None = None) -> Counter:
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict) or type(payload.get("schema")) is not int or payload["schema"] != BASELINE_SCHEMA:
+        raise ValueError("unsupported baseline schema")
+    for field, expected in (scope or {}).items():
+        if payload.get(field) != expected:
+            raise ValueError(f"baseline {field} must match the current audit ({expected})")
+    entries = payload.get("findings")
+    if not isinstance(entries, list):
+        raise ValueError("expected a baseline findings list")
+    remaining = Counter()
+    for entry in entries:
+        if not isinstance(entry, dict):
+            raise ValueError("invalid baseline finding")
+        file, rule, severity, fingerprint, count = (
+            entry.get(field) for field in ("file", "rule", "severity", "fingerprint", "count")
+        )
+        if not all(isinstance(value, str) for value in (file, rule, severity, fingerprint)):
+            raise ValueError("invalid baseline finding")
+        relative = PurePosixPath(file)
+        key = file, rule, severity, fingerprint
+        if (relative.is_absolute() or ".." in relative.parts or file != relative.as_posix()
+                or relative.suffix != ".kt" or rule not in RULE_IDS or severity not in SEVERITIES
+                or not re.fullmatch(r"[0-9a-f]{64}", fingerprint)
+                or type(count) is not int or count < 1 or key in remaining):
+            raise ValueError(f"invalid or duplicate baseline finding for {file}")
+        remaining[key] = count
+    return remaining
+
+
+def _write_baseline(path: Path, scope: dict, findings: list[dict], root: Path) -> None:
+    if path.exists():
+        _read_baseline(path)
+    entries = Counter(_baseline_key(item, root) for item in findings if "fingerprint" in item)
+    payload = {
+        "schema": BASELINE_SCHEMA,
+        **scope,
+        "findings": [
+            dict(file=file, rule=rule, severity=severity, fingerprint=fingerprint, count=count)
+            for (file, rule, severity, fingerprint), count in sorted(entries.items())
+        ],
+    }
+    temporary = None
+    try:
+        with NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n", dir=path.parent, delete=False) as output:
+            temporary = Path(output.name)
+            json.dump(payload, output, indent=2)
+            output.write("\n")
+        temporary.replace(path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Audit Kotlin sources for Compose UI issues.")
     parser.add_argument("source", nargs="?", default=Path("."), type=Path, help="Kotlin file or directory")
@@ -378,6 +452,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--material3", type=_material3_version, default=(1, 5, 0), metavar="VERSION",
                         help="Audit for a stable Material 3 version (default: 1.5.0)")
     parser.add_argument("--fail-on-warning", action="store_true", help="Return status 1 for warnings as well as errors")
+    baseline_mode = parser.add_mutually_exclusive_group()
+    baseline_mode.add_argument("--baseline", type=Path, metavar="FILE", help="Report findings absent from this baseline")
+    baseline_mode.add_argument("--write-baseline", type=Path, metavar="FILE", help="Record current findings in a JSON baseline")
     args = parser.parse_args(argv)
     target = args.source
     if not target.exists():
@@ -387,15 +464,60 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Error: expected a Kotlin (.kt) file or directory, got '{target}'.", file=sys.stderr)
         return 2
 
+    baseline_path = args.baseline or args.write_baseline
+    root = Path.cwd()
+    if baseline_path:
+        try:
+            if args.write_baseline and baseline_path.suffix.lower() != ".json":
+                raise ValueError("--write-baseline requires a .json output path")
+            relative = Path(os.path.abspath(target)).relative_to(root).as_posix()
+            scope = {"source": relative, "material3": ".".join(map(str, args.material3))}
+            if args.baseline:
+                remaining = _read_baseline(baseline_path, scope)
+        except (OSError, ValueError) as error:
+            print(f"Error: baseline '{baseline_path}': {error}", file=sys.stderr)
+            return 2
+
     kt_files = [target] if target.is_file() else sorted(target.rglob("*.kt"))
-    findings = [finding for path in kt_files if IGNORED_DIRS.isdisjoint(path.parts)
-                for finding in scan_file(path, args.material3)]
-    counts = {"ERROR": 0, "WARN": 0, "INFO": 0}
+    try:
+        findings = [finding for path in kt_files if IGNORED_DIRS.isdisjoint(path.parts)
+                    for finding in scan_file(path, args.material3, fingerprints=bool(baseline_path))]
+    except OSError as error:
+        print(f"Error: could not read Kotlin source: {error}", file=sys.stderr)
+        return 2
+    baseline_summary = None
+    if args.write_baseline:
+        controls = [item for item in findings if "fingerprint" not in item]
+        if not any(item["severity"] == "ERROR" for item in controls):
+            try:
+                _write_baseline(baseline_path, scope, findings, root)
+            except (OSError, ValueError) as error:
+                print(f"Error: baseline '{baseline_path}': {error}", file=sys.stderr)
+                return 2
+            baseline_summary = {"recorded": len(findings) - len(controls)}
+        findings = controls
+    elif args.baseline:
+        visible = []
+        for item in findings:
+            if "fingerprint" in item:
+                key = _baseline_key(item, root)
+                if remaining[key]:
+                    remaining[key] -= 1
+                    continue
+                del item["fingerprint"]
+            visible.append(item)
+        baseline_summary = {"matched": len(findings) - len(visible), "stale": sum(remaining.values())}
+        findings = visible
+
+    counts = dict.fromkeys(SEVERITIES, 0)
     for item in findings:
         counts[item["severity"]] += 1
 
     if args.output_format == "json":
-        print(json.dumps(dict(summary=counts, findings=findings), indent=2))
+        payload = dict(summary=counts, findings=findings)
+        if baseline_summary is not None:
+            payload["baseline"] = baseline_summary
+        print(json.dumps(payload, indent=2))
     elif args.output_format == "github":
         _print_annotations(findings)
         print(f"Compose audit: {counts['ERROR']} error(s), {counts['WARN']} warning(s), {counts['INFO']} info.")
@@ -403,8 +525,14 @@ def main(argv: list[str] | None = None) -> int:
         for item in findings:
             print(f"[{item['severity']}] {item['file']}:{item['line']} ({item['rule']}) -> {item['message']}")
         print(f"\nSummary: {counts['ERROR']} error(s), {counts['WARN']} warning(s), {counts['INFO']} info.")
-    else:
+    elif baseline_summary is None:
         print("jetpack-compose-antislop audit: CLEAN (0 issues found).")
+    if baseline_summary is not None and args.output_format != "json":
+        if args.write_baseline:
+            print(f"Wrote {baseline_summary['recorded']} finding(s) to '{baseline_path}'.")
+        else:
+            print(f"Baseline: {baseline_summary['matched']} matched, {baseline_summary['stale']} stale, "
+                  f"{len(findings)} new finding(s).")
     return int(counts["ERROR"] > 0 or (args.fail_on_warning and counts["WARN"] > 0))
 
 

@@ -114,9 +114,34 @@ jobs:
           fail-on-warning: 'true'
 ```
 
-The action adds file and line annotations to pull requests. Set `material3: '1.4.0'` for the baseline. This workflow pins the Action to the [v1.0.0 commit](https://github.com/KamehamehaCoder/jetpack-compose-antislop/commit/v1.0.0).
+The action adds file and line annotations to pull requests. Set `material3: '1.4.0'` for apps using that version.
 
 For a deliberate exception, put `// antislop-ignore: RULE_ID -- reason` on the finding's line or directly above it. Malformed suppressions are errors, and unused suppressions are warnings.
+
+### Adopt the auditor in an existing app
+
+Use a baseline to record existing findings and fail on new ones. These commands assume your app and this repository are cloned side by side. Run them from your app repository's root and adjust `app/src/main` to match your Kotlin source.
+
+```sh
+python3 ../jetpack-compose-antislop/skills/jetpack-compose-antislop/scripts/audit_compose.py \
+  app/src/main --write-baseline compose-audit-baseline.json
+python3 ../jetpack-compose-antislop/skills/jetpack-compose-antislop/scripts/audit_compose.py \
+  app/src/main --baseline compose-audit-baseline.json --fail-on-warning
+```
+
+Commit the baseline. Use the same source path and Material 3 version when recording and checking it. Findings are matched by file, rule, severity, and a fingerprint of the trimmed source line. Moving a finding down the file preserves the match. A file rename or an additional occurrence is reported as new. Stale entries show how many recorded findings are absent and pass CI on their own.
+
+After the baseline lands on the target branch, add this step before the audit action in the pull request workflow. Set checkout's `fetch-depth` to `2` to include the merge commit's parents.
+
+```yaml
+      - name: Read the baseline from the target branch
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: git show "${BASE_SHA}:compose-audit-baseline.json" > "$RUNNER_TEMP/compose-audit-baseline.json"
+```
+
+Set `baseline: ${{ runner.temp }}/compose-audit-baseline.json` in the audit action's `with` block. This uses the target branch's recorded findings even when the pull request edits the baseline. Review baseline changes alongside their code changes.
 
 ## Design kit
 

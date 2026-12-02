@@ -5,6 +5,7 @@
 - Run the Python auditor [in your browser](https://kamehamehacoder.github.io/jetpack-compose-antislop/audit.html) on pasted Kotlin or a shareable before-and-after example.
 - Scope the bottom-sheet warning to vertical scrolling visible inside the modal sheet's content.
 - Warn on ViewModel factory calls in screen functions, including generic calls. Route functions can live in the same file.
+- Record existing audit findings in a baseline so local checks and the GitHub Action can fail on new findings.
 - Install the Kotlin kit into your app's package for Material 3 1.4 or Expressive. CI installs and compiles both variants in a separate Android module.
 - Compare [Library Filters](https://kamehamehacoder.github.io/jetpack-compose-antislop/compose-studio.html?app=compare) with the **Try 200% text** control and copy the Kotlin pattern used by the Android catalog.
 

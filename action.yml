@@ -7,6 +7,9 @@ inputs:
   fail-on-warning:
     description: Fail the check when warnings are present.
     default: 'false'
+  baseline:
+    description: Optional JSON baseline. Report findings that are absent from it.
+    default: ''
   material3:
     description: Stable Material 3 version used by the project.
     default: '1.5.0'
@@ -24,6 +27,7 @@ runs:
       env:
         AUDIT_SOURCE: ${{ inputs.path }}
         AUDIT_STRICT: ${{ inputs.fail-on-warning }}
+        AUDIT_BASELINE: ${{ inputs.baseline }}
         AUDIT_MATERIAL3: ${{ inputs.material3 }}
       run: |
         flags=()
@@ -32,5 +36,8 @@ runs:
           false) ;;
           *) echo "fail-on-warning must be true or false." >&2; exit 2 ;;
         esac
+        if [[ -n "$AUDIT_BASELINE" ]]; then
+          flags+=("--baseline=$AUDIT_BASELINE")
+        fi
         python "$GITHUB_ACTION_PATH/skills/jetpack-compose-antislop/scripts/audit_compose.py" \
           --format github --material3 "$AUDIT_MATERIAL3" "${flags[@]}" -- "$AUDIT_SOURCE"
